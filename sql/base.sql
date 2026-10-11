@@ -9,13 +9,25 @@ USE class_task_manager;
 -- TABLES
 -- ---------------------------------------------------------------------
 
+-- Roles live in their own table so new roles are just new rows (no schema change)
+CREATE TABLE Role (
+    role_id    TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    role_name  VARCHAR(30) NOT NULL,
+    CONSTRAINT uq_role_name UNIQUE (role_name)
+) ENGINE=InnoDB;
+
+INSERT INTO Role (role_name) VALUES ('student'), ('teacher'), ('admin');
+-- Add more any time, e.g.: INSERT INTO Role (role_name) VALUES ('teaching_assistant');
+
 CREATE TABLE `User` (
     user_id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name           VARCHAR(100) NOT NULL,
     email          VARCHAR(255) NOT NULL,
     password_hash  VARCHAR(255) NOT NULL,              -- added: needed by the login procedure
-    role           ENUM('student','teacher') NOT NULL,
-    CONSTRAINT uq_user_email UNIQUE (email)
+    role_id        TINYINT UNSIGNED NOT NULL,
+    CONSTRAINT uq_user_email UNIQUE (email),
+    CONSTRAINT fk_user_role FOREIGN KEY (role_id) REFERENCES Role(role_id)
+        ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
 CREATE TABLE Course (
@@ -101,12 +113,26 @@ CREATE INDEX idx_schedule_class   ON Schedule (class_id, day_of_week);
 -- ---------------------------------------------------------------------
 DELIMITER $$
 
+-- Helper: does this user have this role? (returns FALSE if the user doesn't exist)
+CREATE FUNCTION fn_user_has_role (p_user_id INT UNSIGNED, p_role_name VARCHAR(30))
+RETURNS BOOLEAN
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+    RETURN EXISTS (
+        SELECT 1
+        FROM `User` u
+        JOIN Role r ON r.role_id = u.role_id
+        WHERE u.user_id = p_user_id AND r.role_name = p_role_name
+    );
+END$$
+
 -- Class.teacher_id must point to a teacher (insert + update)
 CREATE TRIGGER trg_class_before_insert
 BEFORE INSERT ON Class
 FOR EACH ROW
 BEGIN
-    IF (SELECT role FROM `User` WHERE user_id = NEW.teacher_id) <> 'teacher' THEN
+    IF NOT fn_user_has_role(NEW.teacher_id, 'teacher') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Class teacher must have the teacher role';
     END IF;
 END$$
@@ -115,7 +141,7 @@ CREATE TRIGGER trg_class_before_update
 BEFORE UPDATE ON Class
 FOR EACH ROW
 BEGIN
-    IF (SELECT role FROM `User` WHERE user_id = NEW.teacher_id) <> 'teacher' THEN
+    IF NOT fn_user_has_role(NEW.teacher_id, 'teacher') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Class teacher must have the teacher role';
     END IF;
 END$$
@@ -130,7 +156,7 @@ BEGIN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Student is already enrolled in this class';
     END IF;
 
-    IF (SELECT role FROM `User` WHERE user_id = NEW.student_id) <> 'student' THEN
+    IF NOT fn_user_has_role(NEW.student_id, 'student') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Only users with the student role can enroll';
     END IF;
 END$$
@@ -198,7 +224,7 @@ BEGIN
 
     START TRANSACTION;
 
-    IF NOT EXISTS (SELECT 1 FROM `User` WHERE user_id = p_user_id AND role = 'teacher') THEN
+    IF NOT fn_user_has_role(p_user_id, 'teacher') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'User does not have instructor privileges';
     END IF;
 
@@ -217,9 +243,10 @@ END$$
 -- Login lookup: backend compares the password hash and starts the session
 CREATE PROCEDURE sp_login_lookup (IN p_email VARCHAR(255))
 BEGIN
-    SELECT user_id, name, password_hash, role
-    FROM `User`
-    WHERE email = p_email;
+    SELECT u.user_id, u.name, u.password_hash, r.role_name AS role
+    FROM `User` u
+    JOIN Role r ON r.role_id = u.role_id
+    WHERE u.email = p_email;
 END$$
 
 -- Enroll a student: role check here, duplicate check via trigger
@@ -229,7 +256,7 @@ CREATE PROCEDURE sp_enroll_student (
     OUT p_enrollment_id INT UNSIGNED
 )
 BEGIN
-    IF NOT EXISTS (SELECT 1 FROM `User` WHERE user_id = p_student_id AND role = 'student') THEN
+    IF NOT fn_user_has_role(p_student_id, 'student') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'User is not a student';
     END IF;
 
