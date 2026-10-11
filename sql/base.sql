@@ -23,7 +23,10 @@ CREATE TABLE `User` (
     user_id        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name           VARCHAR(100) NOT NULL,
     email          VARCHAR(255) NOT NULL,
-    password_hash  VARCHAR(255) NOT NULL,              -- added: needed by the login procedure
+    -- NULL = no password set yet (testing phase). Before real login goes live, fill the hashes in and run:
+    --   ALTER TABLE `User` MODIFY password_hash VARCHAR(255) NOT NULL;
+    -- Login code must reject users whose hash is NULL before calling bcrypt.compare.
+    password_hash  VARCHAR(255) NULL,
     role_id        TINYINT UNSIGNED NOT NULL,
     CONSTRAINT uq_user_email UNIQUE (email),
     CONSTRAINT fk_user_role FOREIGN KEY (role_id) REFERENCES Role(role_id)
@@ -91,6 +94,7 @@ CREATE TABLE Schedule (
 ) ENGINE=InnoDB;
 
 -- Audit table for task changes (see trg_task_after_update)
+-- just ignore this the trigger will take care of it
 CREATE TABLE Task_Audit (
     audit_id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     task_id        INT UNSIGNED NOT NULL,      -- intentionally no FK: the log survives task deletion
@@ -158,6 +162,85 @@ BEGIN
 
     IF NOT fn_user_has_role(NEW.student_id, 'student') THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Only users with the student role can enroll';
+    END IF;
+
+    -- Timetable clash: the student already has a class meeting at an overlapping time
+    IF EXISTS (
+        SELECT 1
+        FROM Enrollment e
+        JOIN Schedule s_old ON s_old.class_id = e.class_id
+        JOIN Schedule s_new ON s_new.class_id = NEW.class_id
+        WHERE e.student_id = NEW.student_id
+          AND s_old.day_of_week = s_new.day_of_week
+          AND s_old.start_time < s_new.end_time
+          AND s_old.end_time   > s_new.start_time
+    ) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Student already has a class at an overlapping time';
+    END IF;
+END$$
+
+-- Schedule clash detector. Returns an error message, or NULL when there is no conflict.
+-- Two sessions overlap when they are on the same day and start_a < end_b AND end_a > start_b
+-- (so a class ending at 15:00 and another starting at 15:00 do NOT clash).
+CREATE FUNCTION fn_schedule_conflict (
+    p_schedule_id INT UNSIGNED,
+    p_class_id    INT UNSIGNED,
+    p_day         VARCHAR(3),
+    p_start       TIME,
+    p_end         TIME,
+    p_room        VARCHAR(50)
+)
+RETURNS VARCHAR(100)
+READS SQL DATA
+BEGIN
+    -- same room, same time
+    IF p_room IS NOT NULL AND EXISTS (
+        SELECT 1 FROM Schedule s
+        WHERE s.schedule_id <> IFNULL(p_schedule_id, 0)
+          AND s.day_of_week = p_day
+          AND s.room = p_room
+          AND s.start_time < p_end AND s.end_time > p_start
+    ) THEN
+        RETURN 'Room is already booked at this time';
+    END IF;
+
+    -- same teacher, same time (also catches a class overlapping with itself)
+    IF EXISTS (
+        SELECT 1
+        FROM Schedule s
+        JOIN Class c ON c.class_id = s.class_id
+        WHERE s.schedule_id <> IFNULL(p_schedule_id, 0)
+          AND s.day_of_week = p_day
+          AND c.teacher_id = (SELECT teacher_id FROM Class WHERE class_id = p_class_id)
+          AND s.start_time < p_end AND s.end_time > p_start
+    ) THEN
+        RETURN 'Teacher already has a class at this time';
+    END IF;
+
+    RETURN NULL;
+END$$
+
+CREATE TRIGGER trg_schedule_before_insert
+BEFORE INSERT ON Schedule
+FOR EACH ROW
+BEGIN
+    DECLARE v_msg VARCHAR(100);
+    SET v_msg = fn_schedule_conflict(NEW.schedule_id, NEW.class_id, NEW.day_of_week,
+                                     NEW.start_time, NEW.end_time, NEW.room);
+    IF v_msg IS NOT NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
+    END IF;
+END$$
+
+CREATE TRIGGER trg_schedule_before_update
+BEFORE UPDATE ON Schedule
+FOR EACH ROW
+BEGIN
+    DECLARE v_msg VARCHAR(100);
+    SET v_msg = fn_schedule_conflict(NEW.schedule_id, NEW.class_id, NEW.day_of_week,
+                                     NEW.start_time, NEW.end_time, NEW.room);
+    IF v_msg IS NOT NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = v_msg;
     END IF;
 END$$
 
