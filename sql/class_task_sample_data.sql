@@ -1773,3 +1773,10 @@ INSERT INTO Task (class_id, created_by, title, description, task_type, start_dat
 -- Quick sanity checks
 -- SELECT COUNT(*) FROM Enrollment;
 -- SELECT class_id, COUNT(*) AS students FROM Enrollment GROUP BY class_id ORDER BY students;
+
+select * from user where role_id = 1;
+
+select user.name, class.class_id, class.course_code, course.course_name, schedule.day_of_week, schedule.start_time,
+schedule.end_time, schedule.room from user join enrollment on user.user_id = enrollment.student_id
+join class on class.class_id = enrollment.class_id join schedule on schedule.class_id = class.class_id
+join course on course.course_code = class.course_code order by user.name, schedule.day_of_week;
