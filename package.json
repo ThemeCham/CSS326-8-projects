@@ -1,0 +1,16 @@
+{
+  "name": "css326-taskhub-calendar",
+  "version": "1.0.0",
+  "description": "CSS326 Final Project - TaskHub Class & Task Management Calendar (Group 3)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.10.0"
+  }
+}

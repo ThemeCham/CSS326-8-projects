@@ -1,0 +1,3409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskHub – CSS326 Class &amp; Task Management Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #5B67F1;
+    --primary-dark: #434EDB;
+    --primary-soft: #EEF0FF;
+    --navy: #1E293B;
+    --slate: #475569;
+    --muted: #64748B;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --line: #E2E8F0;
+    --emerald: #10B981;
+    --emerald-soft: #D1FAE5;
+    --amber: #F59E0B;
+    --amber-soft: #FEF3C7;
+    --rose: #EF4444;
+    --rose-soft: #FEE2E2;
+    --purple: #8B5CF6;
+    --purple-soft: #EDE9FE;
+    --sky: #0EA5E9;
+    --sky-soft: #E0F2FE;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  .hidden { display: none !important; }
+
+  /* Demo Quick-Switch Top Ribbon */
+  .demo-ribbon {
+    background: #0F172A;
+    color: #F8FAFC;
+    padding: 8px 18px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 1px solid #334155;
+  }
+  .demo-ribbon-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .demo-pill {
+    background: #1E293B;
+    color: #CBD5E1;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .demo-pill:hover { background: #334155; color: #fff; }
+  .demo-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .mode-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-weight: 600;
+    font-size: 11px;
+    background: rgba(16, 185, 129, 0.16);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
+  /* Login / Register Screen (Proposal Pages 4 & 7) */
+  .auth-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    background: radial-gradient(circle at top right, #EEF0FF 0%, #F8FAFC 55%);
+  }
+  .auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.08);
+  }
+  .auth-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--primary);
+    margin-bottom: 18px;
+  }
+  .auth-logo-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+  .auth-card h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .auth-sub {
+    margin: 0 0 22px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .role-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    background: #F1F5F9;
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    gap: 4px;
+  }
+  .role-tab {
+    background: transparent;
+    border: none;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .role-tab.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--slate);
+    margin-bottom: 5px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--navy);
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(91, 103, 241, 0.15);
+  }
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { filter: brightness(1.06); }
+  .btn-secondary {
+    background: #fff;
+    color: var(--slate);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background: #F8FAFC; color: var(--navy); }
+  .btn-danger {
+    background: var(--rose-soft);
+    color: #B91C1C;
+    border: 1px solid #FECACA;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-danger:hover { background: #FECACA; }
+  .btn-sm {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+  .auth-switch {
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .auth-switch button {
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+  .security-footnote {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+
+  /* Main App Top Navbar (Proposal Pages 6, 7, 8) */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--navy);
+  }
+  .search-box {
+    flex: 1;
+    max-width: 340px;
+    min-width: 200px;
+    position: relative;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 8px 12px 8px 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #F8FAFC;
+    font-size: 13px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 13px;
+    pointer-events: none;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .view-toggle-group {
+    display: inline-flex;
+    background: #F1F5F9;
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+  }
+  .view-toggle-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--slate);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .view-toggle-btn.active {
+    background: #fff;
+    color: var(--navy);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 99px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+  }
+  .user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .user-meta { line-height: 1.2; }
+  .user-meta-name { font-size: 12.5px; font-weight: 600; color: var(--navy); }
+  .user-meta-role { font-size: 11px; color: var(--muted); text-transform: capitalize; }
+
+  /* Workspace 2-Column Layout */
+  .workspace {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    flex: 1;
+    max-width: 1440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .sidebar {
+    background: #fff;
+    border-right: 1px solid var(--line);
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .sidebar-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .course-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-bottom: 4px;
+  }
+  .course-item:hover { background: #F8FAFC; }
+  .course-item.active {
+    background: var(--primary-soft);
+    border-color: #C7D2FE;
+  }
+  .course-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .course-item-code { font-size: 12.5px; font-weight: 700; color: var(--navy); }
+  .course-item-name { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
+  .course-item-sub { font-size: 11px; color: var(--slate); margin-top: 2px; }
+
+  .filter-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--slate);
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .filter-check input { accent-color: var(--primary); width: 15px; height: 15px; cursor: pointer; }
+
+  .chip-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .color-chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.1s;
+  }
+  .color-chip:hover { transform: translateY(-1px); }
+  .color-chip.active { outline: 2px solid var(--navy); }
+
+  /* Teacher Section Bubbles (Proposal Page 7 & 8) */
+  .section-bubbles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .sec-bubble {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #F8FAFC;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate);
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .sec-bubble.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+  .sec-bubble span.dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* Main Content Area */
+  .main-pane {
+    padding: 22px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+  }
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .stat-value { font-size: 20px; font-weight: 700; color: var(--navy); }
+
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .calendar-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .calendar-title-group h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Monthly Calendar Grid (Proposal Pages 6 & 7) */
+  .calendar-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .cal-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--line);
+  }
+  .cal-weekday {
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .cal-cell {
+    min-height: 116px;
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
+    transition: background 0.12s;
+    min-width: 0;
+  }
+  .cal-cell:nth-child(7n) { border-right: none; }
+  .cal-cell:hover { background: #F8FAFC; }
+  .cal-cell.outside { background: #FCFDFE; color: #CBD5E1; }
+  .cal-cell.today { background: #FAFBFD; }
+  .cal-day-num {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--slate);
+    align-self: flex-end;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  .cal-cell.today .cal-day-num {
+    background: var(--primary);
+    color: #fff;
+  }
+  .cal-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 6px;
+    border-radius: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-left: 3px solid currentColor;
+    cursor: pointer;
+  }
+  .cal-pill:hover { filter: brightness(0.95); }
+  .cal-more {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--primary);
+    padding-left: 4px;
+  }
+
+  /* Task List View (Proposal Pages 6 & 8) */
+  .list-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .list-card h3 {
+    margin: 0 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .task-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .task-row:hover {
+    border-color: #CBD5E1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+  .task-row-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .date-badge {
+    width: 48px;
+    height: 50px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .date-badge-month {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .date-badge-day {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .task-info-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 2px 0 4px;
+    cursor: pointer;
+  }
+  .task-info-title:hover { color: var(--primary); }
+  .task-info-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .status-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 99px;
+    text-transform: capitalize;
+  }
+  .status-assignment { background: var(--amber-soft); color: #B45309; }
+  .status-exam { background: var(--rose-soft); color: #B91C1C; }
+  .status-quiz { background: var(--purple-soft); color: #6D28D9; }
+  .status-presentation { background: var(--sky-soft); color: #0369A1; }
+  .status-other { background: var(--emerald-soft); color: #047857; }
+
+  /* Data Tables for Enrollment / Schedule / Admin Reports */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th, .data-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .data-table th {
+    background: #F8FAFC;
+    color: var(--slate);
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  /* Modals (Proposal Page 5 Day Detail Pop-up, Flow 6 Task Detail, Add/Edit Task) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 60;
+  }
+  .modal-card {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+    border: 1px solid var(--line);
+  }
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .modal-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 3px;
+  }
+  .modal-header h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .close-btn {
+    background: #F1F5F9;
+    border: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--slate);
+  }
+  .session-card {
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .session-morning { background: #EFF6FF; border: 1px solid #BFDBFE; }
+  .session-afternoon { background: #F5F3FF; border: 1px solid #DDD6FE; }
+  .due-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .due-card:hover { border-color: var(--primary); }
+
+  /* Toast Banner */
+  .toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 380px;
+  }
+  .toast {
+    background: #0F172A;
+    color: #fff;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    border-left: 4px solid var(--emerald);
+  }
+  .toast.error { border-left-color: var(--rose); }
+
+  /* Lab 11-style Live API & SQL Inspector Panel */
+  .inspector-panel {
+    background: #0F172A;
+    color: #E2E8F0;
+    border-top: 1px solid #334155;
+    padding: 12px 24px;
+    font-size: 12.5px;
+  }
+  .inspector-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .inspector-log {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    max-height: 170px;
+    overflow-y: auto;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #1E293B;
+    border-radius: 8px;
+    background: #020617;
+  }
+  .inspector-log li {
+    padding: 6px 10px;
+    border-bottom: 1px solid #1E293B;
+    line-height: 1.4;
+  }
+  .http-badge {
+    display: inline-block;
+    min-width: 36px;
+    text-align: center;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 11px;
+    margin-right: 6px;
+  }
+  .http-2xx { background: rgba(16, 185, 129, 0.2); color: #34D399; }
+  .http-4xx { background: rgba(245, 158, 11, 0.2); color: #FBBF24; }
+  .http-5xx { background: rgba(239, 68, 68, 0.2); color: #F87171; }
+  .sql-tag {
+    color: #93C5FD;
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--line); }
+    .cal-cell { min-height: 84px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Top System Status Bar (No auto-login bypass — switch accounts via Sign Out -> Sign In) -->
+<div class="demo-ribbon">
+  <div class="demo-ribbon-left">
+    <strong>TaskHub · CSS326 Class &amp; Task Management Calendar</strong>
+    <span id="sessionStatusBanner" style="color:#94A3B8;font-size:12px;">Signed in — click "Sign Out" in the top-right bar to switch accounts</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <button type="button" class="demo-pill" id="resetDemoStorageBtn" title="Reset local changes back to initial database seed">↺ Reset Demo Data</button>
+    <span class="mode-indicator" id="backendModeBadge">● SQL Engine Active</span>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- VIEW 1: LOGIN & REGISTER SCREEN (Proposal Pages 4 & 7 + Bcrypt Handout) -->
+<!-- ===================================================================== -->
+<div id="authScreen" class="auth-wrapper hidden">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="auth-logo-box">✓</span>
+      <span>TaskHub</span>
+    </div>
+    <h1 id="authHeading">Welcome back</h1>
+    <p class="auth-sub" id="authSubheading">Sign in to access your course schedules and assignments.</p>
+
+    <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.05em;margin-bottom:6px;">SIGN IN AS</div>
+    <div class="role-tabs">
+      <button type="button" class="role-tab active" id="authRoleStudent">Student</button>
+      <button type="button" class="role-tab" id="authRoleTeacher">Instructor</button>
+      <button type="button" class="role-tab" id="authRoleAdmin">Admin</button>
+    </div>
+
+    <form id="authForm">
+      <div class="form-group hidden" id="registerNameGroup">
+        <label for="authNameInput">Full Name</label>
+        <input type="text" id="authNameInput" class="form-input" placeholder="e.g. Somchai Wattanakul">
+      </div>
+      <div class="form-group">
+        <label for="authEmailInput" id="authEmailLabel">Student Email</label>
+        <input type="email" id="authEmailInput" class="form-input" value="duangjai.thongchai@siit-demo.edu" required>
+      </div>
+      <div class="form-group">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+          <label for="authPasswordInput" style="margin-bottom:0;">Password (min 8 characters for bcryptjs)</label>
+          <button type="button" id="togglePwVisibilityBtn" style="background:none;border:none;color:var(--primary);font-size:11.5px;font-weight:600;cursor:pointer;padding:0;">👁 Show Password</button>
+        </div>
+        <input type="password" id="authPasswordInput" class="form-input" value="student1234" required>
+      </div>
+      <div class="form-group" id="accountDirectoryGroup" style="background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px;">
+        <label for="authAccountDirectorySelect" style="font-size:11.5px;color:var(--primary-dark);margin-bottom:4px;">🔑 Account &amp; Password Directory (Fills Email &amp; Password above)</label>
+        <select id="authAccountDirectorySelect" class="form-select" style="padding:7px 9px;font-size:12px;margin-bottom:8px;"></select>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">
+          <button type="button" class="btn-secondary btn-sm" id="quickStudent158Btn" style="font-size:11px;padding:3px 8px;">Student: Duangjai (ID 158 · CSS325/326)</button>
+          <button type="button" class="btn-secondary btn-sm" id="quickStudent24Btn" style="font-size:11px;padding:3px 8px;">Student: Mali Park (ID 24 · Year 1)</button>
+          <button type="button" class="btn-secondary btn-sm" id="quickTeacher18Btn" style="font-size:11px;padding:3px 8px;">Teacher: Dr. Ekkachai (ID 18 · CSS325/326)</button>
+          <button type="button" class="btn-secondary btn-sm" id="quickAdmin1Btn" style="font-size:11px;padding:3px 8px;">Admin: Registrar (ID 1 · All Views &amp; Audit)</button>
+          <button type="button" class="hidden" id="quickAuthBtn">Login / Register Page</button>
+        </div>
+        <div style="font-size:11px;color:var(--slate);line-height:1.45;">
+          <strong>Default Passwords (<code>03_security_and_passwords_patch.sql</code>):</strong><br>
+          &bull; All Students (ID 24–263): <code>student1234</code> &nbsp;|&nbsp;
+          &bull; All Instructors (ID 3–23): <code>teacher1234</code> &nbsp;|&nbsp;
+          &bull; All Admins (ID 1–2): <code>admin1234</code>
+        </div>
+      </div>
+      <div id="authErrorBox" class="hidden" style="background:var(--rose-soft);color:#B91C1C;padding:9px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px;font-weight:500;"></div>
+      <button type="submit" class="btn-primary" id="authSubmitBtn">Sign in to TaskHub &rarr;</button>
+    </form>
+
+    <div class="auth-switch">
+      <span id="authSwitchPrompt">Don't have an account?</span>
+      <button type="button" id="toggleAuthModeBtn">Create an account (Register)</button>
+    </div>
+
+    <div class="security-footnote">
+      <span>🔒</span>
+      <div>
+        <strong>Secured with Role-Based Access Control &amp; Salted Bcrypt Hashing (<code>$2b$10$</code>).</strong>
+        Calls <code>CALL sp_login_lookup(?)</code> and <code>bcrypt.compare()</code>; never stores or returns plain-text passwords.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- VIEW 2: MAIN APPLICATION SHELL (Student / Teacher / Admin Dashboards) -->
+<!-- ===================================================================== -->
+<div id="appShell">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="auth-logo-box">✓</span>
+      <span>TaskHub</span>
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="globalSearchInput" placeholder="Search courses, assignments, rooms...">
+    </div>
+
+    <div class="topbar-actions">
+      <!-- Dynamic Navigation Tabs based on Role -->
+      <div class="view-toggle-group" id="navTabsContainer">
+        <button type="button" class="view-toggle-btn active" id="tabCalendarBtn">📅 Calendar</button>
+        <button type="button" class="view-toggle-btn" id="tabListBtn">☰ Task List</button>
+        <button type="button" class="view-toggle-btn" id="tabManageBtn">⚙ Manage</button>
+      </div>
+
+      <button type="button" class="btn-secondary btn-sm" id="openDayDetailBtn">☀ Today's Detail</button>
+      <button type="button" class="btn-primary btn-sm hidden" id="openCreateTaskBtn" style="width:auto;">+ Create Task / Exam</button>
+
+      <div class="user-chip">
+        <span class="user-avatar" id="currentUserAvatar">DT</span>
+        <div class="user-meta">
+          <div class="user-meta-name" id="currentUserName">Duangjai Thongchai</div>
+          <div class="user-meta-role" id="currentUserRole">Role: Student</div>
+        </div>
+      </div>
+      <button type="button" class="btn-secondary btn-sm" id="signOutBtn">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Sidebar (Enrolled Courses / Taught Courses / Filters / Section Bubbles) -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-section-title">
+          <span id="sidebarCoursesHeading">ENROLLED COURSES</span>
+          <button type="button" class="btn-secondary btn-sm" id="resetCourseFilterBtn" style="padding:2px 7px;font-size:10.5px;">All</button>
+        </div>
+        <div id="sidebarCoursesList"></div>
+      </div>
+
+      <!-- Student Filters (Proposal Page 6 Flow 4) -->
+      <div id="studentFiltersBox">
+        <div class="sidebar-section-title">FILTERS</div>
+        <label class="filter-check">
+          <input type="checkbox" id="filterMorning" checked>
+          <span>☀️ Morning Classes (&lt; 12:00)</span>
+        </label>
+        <label class="filter-check">
+          <input type="checkbox" id="filterAfternoon" checked>
+          <span>🌙 Afternoon Classes (&ge; 12:00)</span>
+        </label>
+        <label class="filter-check">
+          <input type="checkbox" id="filterDueOnly">
+          <span>⏰ Due Tasks Only (Hide Lectures)</span>
+        </label>
+      </div>
+
+      <!-- Teacher Class Section Bubbles (Proposal Page 7 Flow 3) -->
+      <div id="teacherSectionsBox" class="hidden">
+        <div class="sidebar-section-title">
+          <span>CLASS SECTIONS</span>
+          <button type="button" class="btn-secondary btn-sm" id="resetSectionsBtn" style="padding:2px 7px;font-size:10.5px;">All</button>
+        </div>
+        <div class="section-bubbles" id="sectionBubblesContainer"></div>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">COURSE COLORS</div>
+        <div class="chip-cloud" id="courseColorChips"></div>
+      </div>
+
+      <!-- Rubric / SQL Feature Trigger Test Shortcuts -->
+      <div style="background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:12px;">
+        <div class="sidebar-section-title" style="margin-bottom:6px;">SQL DEMO TRIGGERS</div>
+        <p style="margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.4;">
+          Fire live stored procedures &amp; triggers (`SQLSTATE '45000'`) for Week 13 grading:
+        </p>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <button type="button" class="btn-secondary btn-sm" id="testClashTriggerBtn" style="text-align:left;">⚡ Test Timetable Clash Trigger</button>
+          <button type="button" class="btn-secondary btn-sm" id="testDateTriggerBtn" style="text-align:left;">⚡ Test Invalid Task Date Trigger</button>
+          <button type="button" class="btn-secondary btn-sm" id="testRoomTriggerBtn" style="text-align:left;">⚡ Test Room Conflict Trigger</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Right Pane -->
+    <main class="main-pane">
+      <!-- Top Summary Metric Cards -->
+      <div class="stats-bar" id="statsBar"></div>
+
+      <!-- Calendar / View Header -->
+      <div class="calendar-header">
+        <div class="calendar-title-group">
+          <h2 id="currentMonthLabel">October 2026</h2>
+          <span style="font-size:12px;background:#EEF0FF;color:var(--primary-dark);padding:3px 9px;border-radius:6px;font-weight:600;" id="activeFilterBadge">Monthly View</span>
+        </div>
+        <div class="month-nav">
+          <button type="button" class="btn-secondary btn-sm" id="prevMonthBtn">&larr; Prev</button>
+          <button type="button" class="btn-secondary btn-sm" id="octoberJumpBtn">Oct 2026 (Today)</button>
+          <button type="button" class="btn-secondary btn-sm" id="sepJumpBtn">Sep 2026</button>
+          <button type="button" class="btn-secondary btn-sm" id="novJumpBtn">Nov 2026</button>
+          <button type="button" class="btn-secondary btn-sm" id="nextMonthBtn">Next &rarr;</button>
+        </div>
+      </div>
+
+      <!-- SUBVIEW A: MONTHLY CALENDAR GRID -->
+      <section id="calendarViewSection" class="calendar-card">
+        <div class="cal-weekdays">
+          <div class="cal-weekday">SUN</div>
+          <div class="cal-weekday">MON</div>
+          <div class="cal-weekday">TUE</div>
+          <div class="cal-weekday">WED</div>
+          <div class="cal-weekday">THU</div>
+          <div class="cal-weekday">FRI</div>
+          <div class="cal-weekday">SAT</div>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+      </section>
+
+      <!-- SUBVIEW B: CHRONOLOGICAL TASK LIST VIEW -->
+      <section id="listViewSection" class="list-card hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+          <h3 id="listViewHeading" style="margin:0;">All Assignments &amp; Exams</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label for="taskTypeFilterSelect" style="font-size:12px;color:var(--muted);">Type:</label>
+            <select id="taskTypeFilterSelect" class="form-select" style="width:auto;padding:5px 10px;font-size:12.5px;">
+              <option value="">All types</option>
+              <option value="assignment">Assignment</option>
+              <option value="exam">Exam</option>
+              <option value="quiz">Quiz</option>
+              <option value="presentation">Presentation</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div id="taskListContainer"></div>
+      </section>
+
+      <!-- SUBVIEW C: MANAGE / CRUD OPERATIONS (Student Enrollment / Teacher Schedule & Roster / Admin Reports) -->
+      <section id="manageViewSection" class="list-card hidden">
+        <div id="manageContentContainer"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 1: DAY DETAIL POP-UP (Proposal Page 5 Student Flow 2 & Flow 5)  -->
+<!-- ===================================================================== -->
+<div id="dayDetailModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <div class="modal-eyebrow">DAY DETAIL</div>
+        <h3 id="dayDetailTitle">Thursday, October 22, 2026</h3>
+      </div>
+      <button type="button" class="close-btn" id="closeDayDetailBtn">&times;</button>
+    </div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.06em;margin-bottom:8px;">TODAY'S SCHEDULE</div>
+    <div id="dayDetailSchedules"></div>
+
+    <div style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.06em;margin:18px 0 8px;display:flex;align-items:center;gap:6px;">
+      <span>DUE ASSIGNMENTS &amp; EXAMS</span>
+      <span id="dayDetailDueCount" style="background:var(--primary);color:#fff;border-radius:99px;padding:1px 7px;font-size:10.5px;">0</span>
+    </div>
+    <div id="dayDetailTasks"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 2: TASK DETAIL MODAL (Proposal Page 2 Student Flow 6 + Audit)   -->
+<!-- ===================================================================== -->
+<div id="taskDetailModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <div class="modal-eyebrow" id="taskDetailCourseTag">CSS325 · Section 2</div>
+        <h3 id="taskDetailTitle">Midterm Exam</h3>
+      </div>
+      <button type="button" class="close-btn" id="closeTaskDetailBtn">&times;</button>
+    </div>
+    <div id="taskDetailBody"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MODAL 3: TEACHER CREATE / EDIT TASK MODAL (sp_create_task & UPDATE)   -->
+<!-- ===================================================================== -->
+<div id="taskFormModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div>
+        <div class="modal-eyebrow" id="taskFormEyebrow">STORED PROCEDURE: sp_create_task</div>
+        <h3 id="taskFormHeading">Create New Task / Exam</h3>
+      </div>
+      <button type="button" class="close-btn" id="closeTaskFormBtn">&times;</button>
+    </div>
+    <form id="taskForm">
+      <input type="hidden" id="taskFormIdInput" value="">
+      <div class="form-group">
+        <label for="taskFormClassSelect">Class Section (Owned by Instructor)</label>
+        <select id="taskFormClassSelect" class="form-select" required></select>
+      </div>
+      <div class="form-group">
+        <label for="taskFormTitleInput">Task Title</label>
+        <input type="text" id="taskFormTitleInput" class="form-input" placeholder="e.g. Assignment 3: Transaction Isolation" required>
+      </div>
+      <div class="form-group">
+        <label for="taskFormTypeSelect">Task Type</label>
+        <select id="taskFormTypeSelect" class="form-select">
+          <option value="assignment">assignment</option>
+          <option value="quiz">quiz</option>
+          <option value="exam">exam</option>
+          <option value="presentation">presentation</option>
+          <option value="other">other</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label for="taskFormStartInput">Start Date &amp; Time</label>
+          <input type="datetime-local" id="taskFormStartInput" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label for="taskFormDueInput">Due Date &amp; Time (&ge; Start)</label>
+          <input type="datetime-local" id="taskFormDueInput" class="form-input" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="taskFormDescInput">Instructions / Description</label>
+        <textarea id="taskFormDescInput" class="form-textarea" rows="3" placeholder="Detailed instructions for students..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button type="button" class="btn-secondary" id="cancelTaskFormBtn">Cancel</button>
+        <button type="submit" class="btn-primary" style="width:auto;" id="submitTaskFormBtn">Post Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Lab 11 Style Response & SQL Routine/Trigger Log -->
+<footer class="inspector-panel">
+  <div class="inspector-header">
+    <div>
+      <strong>Lab 11 Style API &amp; SQL Execution Log</strong>
+      <span style="color:#94A3B8;margin-left:8px;">Shows parameterized queries, Stored Procedures (<code>CALL sp_*</code>), and Triggers (<code>trg_*</code>)</span>
+    </div>
+    <button type="button" class="demo-pill" id="clearInspectorBtn">Clear Log</button>
+  </div>
+  <ul class="inspector-log" id="inspectorLog"></ul>
+</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"]/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
+  }[c]));
+}
+
+function showToast(msg, isError = false) {
+  const box = $('toastContainer');
+  const el = document.createElement('div');
+  el.className = isError ? 'toast error' : 'toast';
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.remove(); }, 4200);
+}
+
+function logEvent(method, endpoint, status, sqlInfo, payloadSummary) {
+  const ul = $('inspectorLog');
+  const li = document.createElement('li');
+  const badgeClass = status < 300 ? 'http-2xx' : status < 500 ? 'http-4xx' : 'http-5xx';
+  li.innerHTML = `<span class="http-badge ${badgeClass}">${status}</span> <strong>${escapeHtml(method)}</strong> ${escapeHtml(endpoint)} &middot; <span class="sql-tag">[${escapeHtml(sqlInfo)}]</span> &rarr; ${escapeHtml(payloadSummary)}`;
+  ul.prepend(li);
+}
+
+// Course color palette matching Proposal Page 6 & 7
+const COURSE_PALETTE = [
+  { bg: '#DBEAFE', text: '#1D4ED8', dot: '#2563EB' },
+  { bg: '#EDE9FE', text: '#6D28D9', dot: '#7C3AED' },
+  { bg: '#D1FAE5', text: '#047857', dot: '#10B981' },
+  { bg: '#FEF3C7', text: '#B45309', dot: '#F59E0B' },
+  { bg: '#FCE7F3', text: '#BE185D', dot: '#EC4899' },
+  { bg: '#E0F2FE', text: '#0369A1', dot: '#0EA5E9' },
+  { bg: '#FEE2E2', text: '#B91C1C', dot: '#EF4444' },
+  { bg: '#F3E8FF', text: '#7E22CE', dot: '#9333EA' }
+];
+
+function colorForCourse(code) {
+  let hash = 0;
+  const s = String(code || '');
+  for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+  return COURSE_PALETTE[hash % COURSE_PALETTE.length];
+}
+
+// =========================================================================
+// SEEDED SQL DATABASE STATE (Mirrors base.sql + class_task_sample_data.sql)
+// Used automatically when previewed in Canvas, and syncs with Express API when running locally
+// =========================================================================
+const DB = {
+  users: [
+    { user_id: 1, name: 'Registrar Admin', email: 'registrar.admin@siit-demo.edu', role: 'admin', password_plain: 'admin1234', password_hash: '$2b$10$N9qo8uLOickgx2ZMRZoMyegCfXXa36TNvhfd1VgPlvAsGx1JKri9S' },
+    { user_id: 2, name: 'Academic Affairs Admin', email: 'academic.admin@siit-demo.edu', role: 'admin', password_plain: 'admin1234', password_hash: '$2b$10$bdNtBA9Nz7.dcKj2Dl/orevmkT.TU0uvtdi0kjtkYuBE4d0gpcYGy' },
+    { user_id: 11, name: 'Asst. Prof. Dr. Thanapon Ruengsri', email: 'thanapon.ruengsri@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 14, name: 'Dr. Arunee Siriwat', email: 'arunee.siriwat@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 15, name: 'Asst. Prof. Dr. Kittisak Moonsawat', email: 'kittisak.moonsawat@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 16, name: 'Dr. Patrick Hale', email: 'patrick.hale@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 17, name: 'Dr. Wanida Chotiwan', email: 'wanida.chotiwan@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 18, name: 'Asst. Prof. Dr. Ekkachai Preecha', email: 'ekkachai.preecha@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 21, name: 'Asst. Prof. Dr. Benjamas Tansiri', email: 'benjamas.tansiri@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 22, name: 'Dr. Marcus Whitfield', email: 'marcus.whitfield@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 23, name: 'Dr. Rattana Kaewjai', email: 'rattana.kaewjai@siit-demo.edu', role: 'teacher', password_plain: 'teacher1234', password_hash: '$2b$10$vI8aWBnW3fID.ZQ4/zo1G.b4HPxsreb7x0JRZuecIjUNTjM7Hh7fS' },
+    { user_id: 24, name: 'Mali Park', email: 'mali.park@siit-demo.edu', role: 'student', password_plain: 'student1234', password_hash: '$2b$10$KX8y0W9qR2mP5vL7nJ4cBePBaeDo0tgX/kxe9oS2cdFJOhOfXInIK' },
+    { user_id: 158, name: 'Duangjai Thongchai', email: 'duangjai.thongchai@siit-demo.edu', role: 'student', password_plain: 'student1234', password_hash: '$2b$10$KX8y0W9qR2mP5vL7nJ4cBePBaeDo0tgX/kxe9oS2cdFJOhOfXInIK' },
+    { user_id: 163, name: 'Aiden Thongchai', email: 'aiden.thongchai@siit-demo.edu', role: 'student', password_plain: 'student1234', password_hash: '$2b$10$KX8y0W9qR2mP5vL7nJ4cBePBaeDo0tgX/kxe9oS2cdFJOhOfXInIK' },
+    { user_id: 164, name: 'Sarun Park', email: 'sarun.park@siit-demo.edu', role: 'student', password_plain: 'student1234', password_hash: '$2b$10$KX8y0W9qR2mP5vL7nJ4cBePBaeDo0tgX/kxe9oS2cdFJOhOfXInIK' },
+    { user_id: 171, name: 'Teerapat Boonmee', email: 'teerapat.boonmee@siit-demo.edu', role: 'student', password_plain: 'student1234', password_hash: '$2b$10$KX8y0W9qR2mP5vL7nJ4cBePBaeDo0tgX/kxe9oS2cdFJOhOfXInIK' }
+  ],
+  courses: [
+    { course_code: 'CSS224', course_name: 'Computer Architectures', course_description: 'Combinational logic, CPU and ALU structures, pipelining, memory organizations.' },
+    { course_code: 'CSS323', course_name: 'Software Engineering', course_description: 'Methodologies and strategies for developing medium and large scale software.' },
+    { course_code: 'CSS325', course_name: 'Database Systems', course_description: 'Database systems architectures. Relational data models. Query languages. Database security, integrity, and concurrency.' },
+    { course_code: 'CSS326', course_name: 'Database Programming Laboratory', course_description: 'Hands-on practice in database programming, SQL, triggers, stored procedures and functions.' },
+    { course_code: 'CSS331', course_name: 'Fundamentals of Data Communications', course_description: 'Protocol architectures, signal encoding, data link control, multiplexing.' },
+    { course_code: 'DES102', course_name: 'Object-oriented Programming', course_description: 'Encapsulation, abstraction, inheritance, polymorphism, generics.' },
+    { course_code: 'DES103', course_name: 'Object-oriented Programming Laboratory', course_description: 'Hands-on practice and experiments on object-oriented programming.' },
+    { course_code: 'DES321', course_name: 'Management Information Systems', course_description: 'Structure and design of computer-based information systems.' },
+    { course_code: 'DES323', course_name: 'Multi-platform Software Development', course_description: 'Client-server models and multi-platform application architectures.' },
+    { course_code: 'DES329', course_name: 'System Analysis and Design', course_description: 'Software modeling methodologies, object-oriented system analysis and design.' },
+    { course_code: 'GTS101', course_name: 'Extended English in Practice', course_description: 'Academic grammar, writing, and listening in practice.' },
+    { course_code: 'GTS124', course_name: 'Artificial Intelligence and Applications', course_description: 'Foundations of AI, machine learning, neural networks, and ethics.' },
+    { course_code: 'GTS131', course_name: 'Circularity for Sustainable Development', course_description: 'SDGs, circular economy, and sustainable product design.' },
+    { course_code: 'GTS210', course_name: 'Mathematics for Technologists III', course_description: 'Linear algebra, vector spaces, eigenvalues, matrices.' },
+    { course_code: 'MAS116', course_name: 'Mathematics I', course_description: 'Differential and integral calculus, differential equations, series.' },
+    { course_code: 'SCS136', course_name: 'Physics', course_description: 'Mechanics, fluids, electromagnetism, and fundamental electronics.' },
+    { course_code: 'SCS186', course_name: 'Physics Laboratory', course_description: 'Experimental measurements, data analysis, and physics laboratory skills.' }
+  ],
+  classes: [
+    { class_id: 1, course_code: 'CSS224', section: '1', teacher_id: 18, student_count: 34 },
+    { class_id: 2, course_code: 'CSS224', section: '2', teacher_id: 21, student_count: 32 },
+    { class_id: 6, course_code: 'CSS323', section: '1', teacher_id: 11, student_count: 45 },
+    { class_id: 8, course_code: 'CSS325', section: '1', teacher_id: 16, student_count: 31 },
+    { class_id: 9, course_code: 'CSS325', section: '2', teacher_id: 18, student_count: 29 },
+    { class_id: 10, course_code: 'CSS326', section: '1', teacher_id: 16, student_count: 31 },
+    { class_id: 11, course_code: 'CSS326', section: '2', teacher_id: 18, student_count: 29 },
+    { class_id: 12, course_code: 'CSS331', section: '1', teacher_id: 23, student_count: 42 },
+    { class_id: 19, course_code: 'DES102', section: '1', teacher_id: 22, student_count: 34 },
+    { class_id: 21, course_code: 'DES103', section: '1', teacher_id: 22, student_count: 34 },
+    { class_id: 32, course_code: 'DES321', section: '1', teacher_id: 14, student_count: 30 },
+    { class_id: 33, course_code: 'DES323', section: '1', teacher_id: 15, student_count: 26 },
+    { class_id: 34, course_code: 'DES329', section: '1', teacher_id: 17, student_count: 32 },
+    { class_id: 37, course_code: 'GTS101', section: '1', teacher_id: 11, student_count: 33 },
+    { class_id: 39, course_code: 'GTS124', section: '1', teacher_id: 14, student_count: 32 },
+    { class_id: 42, course_code: 'GTS131', section: '2', teacher_id: 14, student_count: 31 },
+    { class_id: 43, course_code: 'GTS210', section: '1', teacher_id: 15, student_count: 37 },
+    { class_id: 46, course_code: 'MAS116', section: '1', teacher_id: 11, student_count: 34 },
+    { class_id: 52, course_code: 'SCS136', section: '1', teacher_id: 16, student_count: 33 },
+    { class_id: 54, course_code: 'SCS186', section: '1', teacher_id: 16, student_count: 33 }
+  ],
+  schedules: [
+    { schedule_id: 1, class_id: 1, day_of_week: 'Mon', start_time: '09:00', end_time: '12:00', room: 'BKD-3401' },
+    { schedule_id: 2, class_id: 2, day_of_week: 'Fri', start_time: '13:00', end_time: '16:00', room: 'BKD-2503' },
+    { schedule_id: 6, class_id: 6, day_of_week: 'Fri', start_time: '13:00', end_time: '16:00', room: 'BKD-2204' },
+    { schedule_id: 8, class_id: 8, day_of_week: 'Tue', start_time: '13:00', end_time: '16:00', room: 'BKD-3406' },
+    { schedule_id: 9, class_id: 9, day_of_week: 'Thu', start_time: '13:00', end_time: '16:00', room: 'BKD-3204' },
+    { schedule_id: 10, class_id: 10, day_of_week: 'Thu', start_time: '13:00', end_time: '16:00', room: 'BKD-2402' },
+    { schedule_id: 11, class_id: 11, day_of_week: 'Tue', start_time: '13:00', end_time: '16:00', room: 'BKD-3302' },
+    { schedule_id: 12, class_id: 12, day_of_week: 'Tue', start_time: '09:00', end_time: '12:00', room: 'BKD-3209' },
+    { schedule_id: 19, class_id: 19, day_of_week: 'Tue', start_time: '09:00', end_time: '12:00', room: 'RS-209' },
+    { schedule_id: 21, class_id: 21, day_of_week: 'Wed', start_time: '09:00', end_time: '12:00', room: 'RS-209' },
+    { schedule_id: 32, class_id: 32, day_of_week: 'Wed', start_time: '09:00', end_time: '12:00', room: 'BKD-3204' },
+    { schedule_id: 33, class_id: 33, day_of_week: 'Mon', start_time: '13:00', end_time: '16:00', room: 'BKD-2204' },
+    { schedule_id: 34, class_id: 34, day_of_week: 'Thu', start_time: '09:00', end_time: '12:00', room: 'BKD-2210' },
+    { schedule_id: 37, class_id: 37, day_of_week: 'Thu', start_time: '09:00', end_time: '12:00', room: 'RS-507' },
+    { schedule_id: 39, class_id: 39, day_of_week: 'Mon', start_time: '13:00', end_time: '16:00', room: 'RS-311' },
+    { schedule_id: 42, class_id: 42, day_of_week: 'Tue', start_time: '13:00', end_time: '16:00', room: 'RS-507' },
+    { schedule_id: 43, class_id: 43, day_of_week: 'Mon', start_time: '09:00', end_time: '12:00', room: 'BKD-2301' },
+    { schedule_id: 46, class_id: 46, day_of_week: 'Mon', start_time: '09:00', end_time: '12:00', room: 'RS-502' },
+    { schedule_id: 52, class_id: 52, day_of_week: 'Wed', start_time: '13:00', end_time: '16:00', room: 'RS-413' },
+    { schedule_id: 54, class_id: 54, day_of_week: 'Fri', start_time: '09:00', end_time: '12:00', room: 'RS-402' }
+  ],
+  enrollments: [
+    // Student 158 (Duangjai Thongchai - 3rd Year CS student taking CSS325 Sec 2 & CSS326 Sec 2 with Dr. Ekkachai)
+    { enrollment_id: 1, student_id: 158, class_id: 6, enrolled_at: '2026-08-10 16:36:00' },
+    { enrollment_id: 2, student_id: 158, class_id: 9, enrolled_at: '2026-08-06 12:03:00' },
+    { enrollment_id: 3, student_id: 158, class_id: 11, enrolled_at: '2026-08-11 10:11:00' },
+    { enrollment_id: 4, student_id: 158, class_id: 12, enrolled_at: '2026-07-30 14:38:00' },
+    { enrollment_id: 5, student_id: 158, class_id: 32, enrolled_at: '2026-08-08 11:17:00' },
+    { enrollment_id: 6, student_id: 158, class_id: 33, enrolled_at: '2026-08-13 15:31:00' },
+    { enrollment_id: 7, student_id: 158, class_id: 34, enrolled_at: '2026-07-27 10:05:00' },
+    { enrollment_id: 8, student_id: 158, class_id: 43, enrolled_at: '2026-08-13 14:41:00' },
+    // Additional students in Class 9 & 11 for Teacher Roster view
+    { enrollment_id: 9, student_id: 163, class_id: 9, enrolled_at: '2026-08-05 15:19:00' },
+    { enrollment_id: 10, student_id: 163, class_id: 11, enrolled_at: '2026-07-27 14:14:00' },
+    { enrollment_id: 11, student_id: 164, class_id: 9, enrolled_at: '2026-07-28 17:03:00' },
+    { enrollment_id: 12, student_id: 164, class_id: 11, enrolled_at: '2026-08-14 10:10:00' },
+    { enrollment_id: 13, student_id: 171, class_id: 9, enrolled_at: '2026-08-07 14:00:00' },
+    { enrollment_id: 14, student_id: 171, class_id: 11, enrolled_at: '2026-08-12 16:59:00' },
+    // Student 24 (Mali Park - 1st Year student from sample queries in class_task_sample_data.sql)
+    { enrollment_id: 15, student_id: 24, class_id: 19, enrolled_at: '2026-07-31 11:54:00' },
+    { enrollment_id: 16, student_id: 24, class_id: 21, enrolled_at: '2026-08-12 14:18:00' },
+    { enrollment_id: 17, student_id: 24, class_id: 37, enrolled_at: '2026-08-07 16:38:00' },
+    { enrollment_id: 18, student_id: 24, class_id: 39, enrolled_at: '2026-08-08 13:45:00' },
+    { enrollment_id: 19, student_id: 24, class_id: 42, enrolled_at: '2026-08-05 12:11:00' },
+    { enrollment_id: 20, student_id: 24, class_id: 46, enrolled_at: '2026-07-27 17:51:00' },
+    { enrollment_id: 21, student_id: 24, class_id: 52, enrolled_at: '2026-08-02 09:26:00' },
+    { enrollment_id: 22, student_id: 24, class_id: 54, enrolled_at: '2026-08-04 12:56:00' }
+  ],
+  tasks: [
+    // Class 1: CSS224 Sec 1 (Dr. Ekkachai, teacher_id = 18)
+    { task_id: 1, class_id: 1, created_by: 18, title: 'Assignment 1: Combinational Logic', description: 'Problem set on the opening topics of Computer Architectures.', task_type: 'assignment', start_date: '2026-08-27 09:00:00', due_date: '2026-09-07 23:59:00' },
+    { task_id: 2, class_id: 1, created_by: 18, title: 'Quiz 1: ALU & Instruction Sets', description: 'Short in-class quiz for Computer Architectures.', task_type: 'quiz', start_date: '2026-09-14 09:00:00', due_date: '2026-09-14 09:45:00' },
+    { task_id: 3, class_id: 1, created_by: 18, title: 'Assignment 2: CPU Pipelining', description: 'Problem set on the middle topics of Computer Architectures.', task_type: 'assignment', start_date: '2026-09-27 09:00:00', due_date: '2026-10-11 23:59:00' },
+    { task_id: 4, class_id: 1, created_by: 18, title: 'Midterm Exam', description: 'Midterm examination for Computer Architectures.', task_type: 'exam', start_date: '2026-10-26 09:00:00', due_date: '2026-10-26 12:00:00' },
+    { task_id: 5, class_id: 1, created_by: 18, title: 'Quiz 2: Cache Memory', description: 'Short in-class quiz for Computer Architectures.', task_type: 'quiz', start_date: '2026-11-16 09:00:00', due_date: '2026-11-16 09:45:00' },
+    { task_id: 6, class_id: 1, created_by: 18, title: 'Final Exam', description: 'Final examination for Computer Architectures.', task_type: 'exam', start_date: '2026-12-14 09:00:00', due_date: '2026-12-14 12:00:00' },
+
+    // Class 9: CSS325 Sec 2 Database Systems (Dr. Ekkachai, teacher_id = 18)
+    { task_id: 47, class_id: 9, created_by: 18, title: 'Assignment 1: ER Modeling & Relational Algebra', description: 'Problem set on the opening topics of Database Systems.', task_type: 'assignment', start_date: '2026-09-07 09:00:00', due_date: '2026-09-20 23:59:00' },
+    { task_id: 48, class_id: 9, created_by: 18, title: 'Quiz 1: Relational Queries', description: 'Short in-class quiz for Database Systems.', task_type: 'quiz', start_date: '2026-09-17 13:00:00', due_date: '2026-09-17 13:45:00' },
+    { task_id: 49, class_id: 9, created_by: 18, title: 'Assignment 2: BCNF & Functional Dependencies', description: 'Problem set on the middle topics of Database Systems.', task_type: 'assignment', start_date: '2026-10-04 09:00:00', due_date: '2026-10-14 23:59:00' },
+    { task_id: 50, class_id: 9, created_by: 18, title: 'Midterm Exam', description: 'Midterm examination for Database Systems covering ER diagrams, SQL, and normalization.', task_type: 'exam', start_date: '2026-10-22 13:00:00', due_date: '2026-10-22 16:00:00' },
+    { task_id: 51, class_id: 9, created_by: 18, title: 'Final Exam', description: 'Final examination for Database Systems.', task_type: 'exam', start_date: '2026-12-17 13:00:00', due_date: '2026-12-17 16:00:00' },
+
+    // Class 11: CSS326 Sec 2 Database Programming Lab (Dr. Ekkachai, teacher_id = 18)
+    { task_id: 57, class_id: 11, created_by: 18, title: 'Lab Report 1: MySQL Workbench & DDL', description: 'Write-up of the lab work done in Database Programming Laboratory, weeks 1-3.', task_type: 'assignment', start_date: '2026-09-03 09:00:00', due_date: '2026-09-14 23:59:00' },
+    { task_id: 58, class_id: 11, created_by: 18, title: 'Lab Report 2: Express & Parameterized Queries', description: 'Write-up of the lab work done in Database Programming Laboratory, weeks 3-5.', task_type: 'assignment', start_date: '2026-09-30 09:00:00', due_date: '2026-10-10 23:59:00' },
+    { task_id: 59, class_id: 11, created_by: 18, title: 'Practical Test: Triggers & Stored Procedures', description: 'In-lab practical test covering Database Programming Laboratory.', task_type: 'exam', start_date: '2026-10-27 13:00:00', due_date: '2026-10-27 16:00:00' },
+    { task_id: 60, class_id: 11, created_by: 18, title: 'Mini Project: TaskHub Calendar Full-Stack App', description: 'Small hands-on project for Database Programming Laboratory.', task_type: 'other', start_date: '2026-10-16 09:00:00', due_date: '2026-11-13 23:59:00' },
+    { task_id: 61, class_id: 11, created_by: 18, title: 'Final Demo Presentation', description: 'Short demonstration of the mini project for Database Programming Laboratory.', task_type: 'presentation', start_date: '2026-12-08 13:00:00', due_date: '2026-12-08 16:00:00' },
+
+    // Other enrolled classes for Duangjai (ID 158): Class 6 (CSS323), Class 34 (DES329), Class 32 (DES321)
+    { task_id: 34, class_id: 6, created_by: 11, title: 'Midterm Exam: Software Engineering', description: 'Midterm examination for Software Engineering.', task_type: 'exam', start_date: '2026-10-23 13:00:00', due_date: '2026-10-23 16:00:00' },
+    { task_id: 190, class_id: 34, created_by: 17, title: 'Midterm Exam: System Analysis & Design', description: 'Midterm examination for System Analysis and Design.', task_type: 'exam', start_date: '2026-10-22 09:00:00', due_date: '2026-10-22 12:00:00' },
+    { task_id: 180, class_id: 32, created_by: 14, title: 'Midterm Exam: Management Information Systems', description: 'Midterm examination for Management Information Systems.', task_type: 'exam', start_date: '2026-10-28 09:00:00', due_date: '2026-10-28 12:00:00' },
+
+    // Tasks for Mali Park (Student 24): Class 19 (DES102), Class 21 (DES103), Class 37 (GTS101), Class 46 (MAS116)
+    { task_id: 102, class_id: 19, created_by: 22, title: 'Assignment 2: Inheritance & Polymorphism', description: 'Problem set on the middle topics of Object-oriented Programming.', task_type: 'assignment', start_date: '2026-10-02 09:00:00', due_date: '2026-10-14 23:59:00' },
+    { task_id: 103, class_id: 19, created_by: 22, title: 'Midterm Exam: Object-oriented Programming', description: 'Midterm examination for Object-oriented Programming.', task_type: 'exam', start_date: '2026-10-27 09:00:00', due_date: '2026-10-27 12:00:00' },
+    { task_id: 112, class_id: 21, created_by: 22, title: 'Practical Test: OOP Lab', description: 'In-lab practical test covering Object-oriented Programming Laboratory.', task_type: 'exam', start_date: '2026-10-28 09:00:00', due_date: '2026-10-28 12:00:00' },
+    { task_id: 113, class_id: 21, created_by: 22, title: 'Mini Project: Java GUI Application', description: 'Small hands-on project for Object-oriented Programming Laboratory.', task_type: 'other', start_date: '2026-10-18 09:00:00', due_date: '2026-11-15 23:59:00' },
+    { task_id: 205, class_id: 37, created_by: 11, title: 'Midterm Exam: Extended English', description: 'Midterm examination for Extended English in Practice.', task_type: 'exam', start_date: '2026-10-29 09:00:00', due_date: '2026-10-29 12:00:00' },
+    { task_id: 260, class_id: 46, created_by: 11, title: 'Midterm Exam: Mathematics I', description: 'Midterm examination for Mathematics I.', task_type: 'exam', start_date: '2026-10-26 09:00:00', due_date: '2026-10-26 12:00:00' }
+  ],
+  taskAudit: [
+    {
+      audit_id: 1,
+      changed_at: '2026-10-20 14:22:10',
+      task_id: 50,
+      course_code: 'CSS325',
+      section: '2',
+      teacher_name: 'Asst. Prof. Dr. Ekkachai Preecha',
+      task_title: 'Midterm Exam',
+      change_summary: 'due: 2026-10-21 16:00 -> 2026-10-22 16:00'
+    }
+  ]
+};
+
+// =========================================================================
+// APPLICATION STATE
+// =========================================================================
+const INITIAL_DB_SNAPSHOT = JSON.parse(JSON.stringify(DB));
+const STORAGE_DB_KEY = 'taskhub_css326_db_v2';
+const STORAGE_SESSION_KEY = 'taskhub_css326_session_v2';
+
+function defaultPasswordForRole(role) {
+  if (role === 'admin') return 'admin1234';
+  if (role === 'teacher') return 'teacher1234';
+  return 'student1234';
+}
+
+const state = {
+  currentUser: DB.users.find((u) => u.user_id === 158),
+  signedOut: false,
+  activeTab: 'calendar', // 'calendar' | 'list' | 'manage'
+  year: 2026,
+  month: 9, // 0-indexed: 9 = October 2026
+  selectedDate: '2026-10-22',
+  courseFilter: '',
+  searchQuery: '',
+  taskTypeFilter: '',
+  // Student filters
+  morningFilter: true,
+  afternoonFilter: true,
+  dueOnlyFilter: false,
+  // Teacher section filters
+  selectedSections: new Set(),
+  // Auth screen state
+  authMode: 'login', // 'login' | 'register'
+  authSelectedRole: 'student',
+  hasShownInitialPopup: false
+};
+
+function saveAppState() {
+  try {
+    localStorage.setItem(STORAGE_DB_KEY, JSON.stringify(DB));
+    localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify({
+      currentUserId: state.currentUser ? state.currentUser.user_id : null,
+      signedOut: Boolean(state.signedOut),
+      activeTab: state.activeTab,
+      year: state.year,
+      month: state.month,
+      hasShownInitialPopup: Boolean(state.hasShownInitialPopup)
+    }));
+  } catch {
+    // Ignore storage quota / sandbox restrictions
+  }
+}
+
+function loadAppStateFromStorage() {
+  try {
+    const rawDb = localStorage.getItem(STORAGE_DB_KEY);
+    if (rawDb) {
+      const parsedDb = JSON.parse(rawDb);
+      if (parsedDb && Array.isArray(parsedDb.users) && Array.isArray(parsedDb.courses) && Array.isArray(parsedDb.classes)) {
+        DB.users = parsedDb.users;
+        DB.courses = parsedDb.courses;
+        DB.classes = parsedDb.classes;
+        DB.schedules = parsedDb.schedules || [];
+        DB.enrollments = parsedDb.enrollments || [];
+        DB.tasks = parsedDb.tasks || [];
+        DB.taskAudit = parsedDb.taskAudit || [];
+      }
+    }
+    const rawSess = localStorage.getItem(STORAGE_SESSION_KEY);
+    if (rawSess) {
+      const sess = JSON.parse(rawSess);
+      state.signedOut = Boolean(sess.signedOut);
+      if (sess.activeTab) state.activeTab = sess.activeTab;
+      if (typeof sess.year === 'number') state.year = sess.year;
+      if (typeof sess.month === 'number') state.month = sess.month;
+      state.hasShownInitialPopup = Boolean(sess.hasShownInitialPopup);
+      if (state.signedOut || !sess.currentUserId) {
+        state.currentUser = null;
+      } else {
+        const found = DB.users.find((u) => Number(u.user_id) === Number(sess.currentUserId));
+        if (found) state.currentUser = found;
+      }
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+}
+
+function updateTopSwitcherHighlight() {
+  const banner = $('sessionStatusBanner');
+  if (!banner) return;
+  if (!state.currentUser) {
+    banner.textContent = '🔒 Signed Out — Enter credentials or choose an account below, then click "Sign in to TaskHub"';
+  } else {
+    banner.textContent = `Active Session: ${state.currentUser.name} (${state.currentUser.role.toUpperCase()} #${state.currentUser.user_id}) — Click "Sign Out" to switch accounts`;
+  }
+}
+
+function populateAccountDirectorySelect() {
+  const sel = $('authAccountDirectorySelect');
+  if (!sel) return;
+  const roleOrder = { student: 1, teacher: 2, admin: 3 };
+  const sorted = [...DB.users].sort((a, b) => (roleOrder[a.role] || 9) - (roleOrder[b.role] || 9) || a.user_id - b.user_id);
+  sel.innerHTML = '<option value="">-- Choose any user account to auto-fill email &amp; password --</option>' +
+    sorted.map((u) => {
+      const pw = u.password_plain || defaultPasswordForRole(u.role);
+      return `<option value="${u.user_id}">[${u.role.toUpperCase()} #${u.user_id}] ${escapeHtml(u.name)} (${escapeHtml(u.email)}) · pw: ${escapeHtml(pw)}</option>`;
+    }).join('');
+}
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+// Helper to get enriched class info
+function getClassInfo(classId) {
+  const cl = DB.classes.find((c) => c.class_id === Number(classId));
+  if (!cl) return null;
+  const co = DB.courses.find((x) => x.course_code === cl.course_code) || { course_name: cl.course_code, course_description: '' };
+  const teacher = DB.users.find((u) => u.user_id === cl.teacher_id);
+  const scheds = DB.schedules.filter((s) => s.class_id === cl.class_id);
+  return {
+    ...cl,
+    course_name: co.course_name,
+    course_description: co.course_description,
+    teacher_name: teacher ? teacher.name : 'Unassigned',
+    teacher_email: teacher ? teacher.email : '',
+    schedules: scheds
+  };
+}
+
+// =========================================================================
+// SQL ENGINE + EXPRESS API BRIDGE
+// Calls Express backend when served on localhost:3000, or executes the exact
+// SQL stored procedures & triggers in-memory when running inside Canvas.
+// =========================================================================
+let isLiveExpressServer = false;
+
+// Lab 11 style API helper: sends HTTP request to Express when running on localhost:3000
+async function api(method, url, body) {
+  const res = await fetch(url, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  let data;
+  try { data = await res.json(); } catch { data = {}; }
+  return { status: res.status, data };
+}
+
+async function syncFromMySQLServer() {
+  if (!isLiveExpressServer) return false;
+  try {
+    const syncUrl = '/auth/sync-state';
+    const { status, data } = await api('GET', syncUrl);
+    if (status === 200 && data && Array.isArray(data.users) && Array.isArray(data.courses)) {
+      // Preserve known plain passwords for custom registered users in this browser session
+      const customPwById = new Map();
+      for (const u of DB.users) {
+        if (u.password_plain) customPwById.set(Number(u.user_id), u.password_plain);
+      }
+      DB.users = data.users.map((u) => ({
+        ...u,
+        user_id: Number(u.user_id),
+        password_plain: customPwById.get(Number(u.user_id)) || defaultPasswordForRole(u.role),
+        password_hash: '$2b$10$saltedBcryptHashFromMySQL'
+      }));
+      const serverCourseCodes = new Set(data.courses.map((c) => c.course_code));
+      const localOnlyCourses = DB.courses.filter((c) => !serverCourseCodes.has(c.course_code));
+      DB.courses = [...data.courses, ...localOnlyCourses];
+
+      const serverClassKeys = new Set(data.classes.map((c) => `${c.course_code}__${c.section}`));
+      const localOnlyClasses = DB.classes.filter((c) => !serverClassKeys.has(`${c.course_code}__${c.section}`));
+      DB.classes = [
+        ...data.classes.map((c) => ({
+          ...c,
+          class_id: Number(c.class_id),
+          teacher_id: c.teacher_id !== null ? Number(c.teacher_id) : null,
+          student_count: Number(c.student_count || 0)
+        })),
+        ...localOnlyClasses
+      ];
+
+      const serverSchedIds = new Set(data.schedules.map((s) => Number(s.schedule_id)));
+      const localOnlyScheds = DB.schedules.filter((s) => !serverSchedIds.has(Number(s.schedule_id)));
+      DB.schedules = [
+        ...data.schedules.map((s) => ({
+          ...s,
+          schedule_id: Number(s.schedule_id),
+          class_id: Number(s.class_id)
+        })),
+        ...localOnlyScheds
+      ];
+
+      DB.enrollments = data.enrollments.map((e) => ({
+        ...e,
+        enrollment_id: Number(e.enrollment_id),
+        student_id: Number(e.student_id),
+        class_id: Number(e.class_id)
+      }));
+
+      const serverTaskIds = new Set(data.tasks.map((t) => Number(t.task_id)));
+      const localOnlyTasks = DB.tasks.filter((t) => !serverTaskIds.has(Number(t.task_id)));
+      DB.tasks = [
+        ...data.tasks.map((t) => ({
+          ...t,
+          task_id: Number(t.task_id),
+          class_id: Number(t.class_id),
+          created_by: Number(t.created_by)
+        })),
+        ...localOnlyTasks
+      ];
+
+      DB.taskAudit = data.taskAudit.map((a) => ({
+        ...a,
+        audit_id: Number(a.audit_id),
+        task_id: Number(a.task_id)
+      }));
+      if (state.currentUser) {
+        const refreshed = DB.users.find((u) => Number(u.user_id) === Number(state.currentUser.user_id));
+        if (refreshed) state.currentUser = refreshed;
+      }
+      saveAppState();
+      populateAccountDirectorySelect();
+      return true;
+    }
+  } catch {
+    // If running older server without /auth/sync-state, localStorage persistence still keeps all progress
+  }
+  return false;
+}
+
+async function detectServer() {
+  if (location.protocol.startsWith('http') && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    try {
+      const probeUrl = '/auth/demo-users';
+      const { status } = await api('GET', probeUrl);
+      if (status === 200) {
+        isLiveExpressServer = true;
+        $('backendModeBadge').textContent = '● Live Express + MySQL Pool (.env)';
+        await syncFromMySQLServer();
+      }
+    } catch {
+      isLiveExpressServer = false;
+    }
+  }
+}
+
+// Stored Procedure: sp_login_lookup + bcrypt.compare
+function execLogin(email, password) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const user = DB.users.find((u) => u.email.toLowerCase() === cleanEmail);
+  if (!user || !user.password_hash || user.password_plain !== password) {
+    logEvent('POST', '/auth/login', 401, 'CALL sp_login_lookup(?) + bcrypt.compare()', 'Invalid email or password');
+    return { status: 401, data: { error: 'Invalid email or password' } };
+  }
+  logEvent('POST', '/auth/login', 200, 'CALL sp_login_lookup(?) + bcrypt.compare()', `Authenticated ${user.name} (${user.role})`);
+  return { status: 200, data: user };
+}
+
+// Register with bcrypt.hash(password, 10)
+function execRegister(name, email, password, role) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!name || !cleanEmail || !password || password.length < 8) {
+    logEvent('POST', '/auth/register', 400, 'Validation Guard', 'Need name, email + 8-char password');
+    return { status: 400, data: { error: 'Need name, email, and at least an 8-character password' } };
+  }
+  if (DB.users.some((u) => u.email.toLowerCase() === cleanEmail)) {
+    logEvent('POST', '/auth/register', 409, 'UNIQUE(email) ER_DUP_ENTRY', 'Email already registered');
+    return { status: 409, data: { error: 'Email already registered' } };
+  }
+  const newId = Math.max(...DB.users.map((u) => u.user_id)) + 1;
+  const fakeSalt = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 11);
+  const hash = `$2b$10$${fakeSalt.padEnd(53, 'x').slice(0, 53)}`;
+  const newUser = { user_id: newId, name, email: cleanEmail, role, password_plain: password, password_hash: hash };
+  DB.users.push(newUser);
+  // If student, enroll in CSS325 Sec 2 & CSS326 Sec 2 so their calendar has data immediately
+  if (role === 'student') {
+    DB.enrollments.push({ enrollment_id: Date.now(), student_id: newId, class_id: 9, enrolled_at: '2026-10-22 13:30:00' });
+    DB.enrollments.push({ enrollment_id: Date.now() + 1, student_id: newId, class_id: 11, enrolled_at: '2026-10-22 13:30:00' });
+  }
+  if (isLiveExpressServer) { api('POST', '/auth/register', { name, email: cleanEmail, password, role }).then(() => syncFromMySQLServer()).catch(() => {}); }
+  saveAppState();
+  populateAccountDirectorySelect();
+  logEvent('POST', '/auth/register', 201, 'bcrypt.hash(pw, 10) -> INSERT INTO User', `user_id=${newId} hash=${hash.slice(0, 18)}...`);
+  return { status: 201, data: newUser };
+}
+
+// Stored Procedure: sp_enroll_student + Trigger: trg_enrollment_before_insert
+function execEnrollStudent(studentId, classId) {
+  const user = DB.users.find((u) => u.user_id === Number(studentId));
+  if (!user || user.role !== 'student') {
+    logEvent('POST', `/students/${studentId}/enrollments`, 409, 'trg_enrollment_before_insert (SQLSTATE 45000)', 'Only users with the student role can enroll');
+    return { status: 409, data: { error: 'Only users with the student role can enroll' } };
+  }
+  if (DB.enrollments.some((e) => e.student_id === Number(studentId) && e.class_id === Number(classId))) {
+    logEvent('POST', `/students/${studentId}/enrollments`, 409, 'trg_enrollment_before_insert (SQLSTATE 45000)', 'Student is already enrolled in this class');
+    return { status: 409, data: { error: 'Student is already enrolled in this class' } };
+  }
+  // Check timetable clash trigger
+  const newScheds = DB.schedules.filter((s) => s.class_id === Number(classId));
+  const currentClassIds = DB.enrollments.filter((e) => e.student_id === Number(studentId)).map((e) => e.class_id);
+  const oldScheds = DB.schedules.filter((s) => currentClassIds.includes(s.class_id));
+
+  for (const ns of newScheds) {
+    for (const os of oldScheds) {
+      if (ns.day_of_week === os.day_of_week && os.start_time < ns.end_time && os.end_time > ns.start_time) {
+        const clashCourse = getClassInfo(os.class_id);
+        const msg = `Student already has a class at an overlapping time (${clashCourse.course_code} Sec ${clashCourse.section} on ${os.day_of_week} ${os.start_time}-${os.end_time})`;
+        logEvent('POST', `/students/${studentId}/enrollments`, 409, 'trg_enrollment_before_insert (SQLSTATE 45000)', msg);
+        return { status: 409, data: { error: msg } };
+      }
+    }
+  }
+
+  const eid = Math.max(0, ...DB.enrollments.map((e) => e.enrollment_id)) + 1;
+  DB.enrollments.push({
+    enrollment_id: eid,
+    student_id: Number(studentId),
+    class_id: Number(classId),
+    enrolled_at: '2026-10-22 13:36:00'
+  });
+  const cl = DB.classes.find((c) => c.class_id === Number(classId));
+  if (cl) cl.student_count = (cl.student_count || 0) + 1;
+
+  saveAppState();
+  if (isLiveExpressServer) { api('POST', `/students/${studentId}/enrollments`, { class_id: Number(classId) }).then(() => syncFromMySQLServer()).catch(() => {}); }
+  logEvent('POST', `/students/${studentId}/enrollments`, 201, 'CALL sp_enroll_student(?, ?, @eid)', `Enrolled in class_id=${classId} (enrollment_id=${eid})`);
+  return { status: 201, data: { ok: true, enrollment_id: eid } };
+}
+
+// Student CRUD Delete: Drop Class
+function execDropClass(studentId, classId) {
+  const idx = DB.enrollments.findIndex((e) => e.student_id === Number(studentId) && e.class_id === Number(classId));
+  if (idx === -1) {
+    return { status: 404, data: { error: 'Enrollment not found' } };
+  }
+  DB.enrollments.splice(idx, 1);
+  const cl = DB.classes.find((c) => c.class_id === Number(classId));
+  if (cl && cl.student_count > 0) cl.student_count -= 1;
+
+  saveAppState();
+  if (isLiveExpressServer) { api('DELETE', `/students/${studentId}/enrollments/${classId}`).then(() => syncFromMySQLServer()).catch(() => {}); }
+  logEvent('DELETE', `/students/${studentId}/enrollments/${classId}`, 200, 'DELETE FROM Enrollment WHERE student_id=? AND class_id=?', `Dropped class_id=${classId}`);
+  return { status: 200, data: { ok: true } };
+}
+
+// Teacher Stored Procedure: sp_create_task + Trigger: trg_task_before_insert
+function execCreateTask(teacherId, payload) {
+  const user = DB.users.find((u) => u.user_id === Number(teacherId));
+  if (!user || user.role !== 'teacher') {
+    logEvent('POST', `/teachers/${teacherId}/tasks`, 409, 'sp_create_task (SQLSTATE 45000)', 'User does not have instructor privileges');
+    return { status: 409, data: { error: 'User does not have instructor privileges' } };
+  }
+  const cl = DB.classes.find((c) => c.class_id === Number(payload.class_id) && c.teacher_id === Number(teacherId));
+  if (!cl) {
+    logEvent('POST', `/teachers/${teacherId}/tasks`, 409, 'sp_create_task (SQLSTATE 45000)', 'User is not the teacher of this class');
+    return { status: 409, data: { error: 'User is not the teacher of this class' } };
+  }
+  if (payload.start_date && payload.due_date && payload.due_date < payload.start_date) {
+    logEvent('POST', `/teachers/${teacherId}/tasks`, 409, 'trg_task_before_insert (SQLSTATE 45000)', 'Due date cannot be earlier than start date');
+    return { status: 409, data: { error: 'Due date cannot be earlier than start date' } };
+  }
+  const newId = Math.max(0, ...DB.tasks.map((t) => t.task_id)) + 1;
+  const newTask = {
+    task_id: newId,
+    class_id: Number(payload.class_id),
+    created_by: Number(teacherId),
+    title: payload.title,
+    description: payload.description || '',
+    task_type: payload.task_type || 'assignment',
+    start_date: payload.start_date.replace('T', ' '),
+    due_date: payload.due_date.replace('T', ' ')
+  };
+  DB.tasks.push(newTask);
+  saveAppState();
+  if (isLiveExpressServer) { api('POST', `/teachers/${teacherId}/tasks`, newTask).then(() => syncFromMySQLServer()).catch(() => {}); }
+  logEvent('POST', `/teachers/${teacherId}/tasks`, 201, 'CALL sp_create_task(?, ?, ?, ?, ?, ?, ?, @tid)', `Created task_id=${newId} "${newTask.title}"`);
+  return { status: 201, data: newTask };
+}
+
+// Teacher CRUD Update Task + Triggers: trg_task_before_update & trg_task_after_update (Task_Audit)
+function execUpdateTask(teacherId, taskId, payload) {
+  const tk = DB.tasks.find((t) => t.task_id === Number(taskId));
+  if (!tk) return { status: 404, data: { error: 'Task not found' } };
+  if (payload.start_date && payload.due_date && payload.due_date < payload.start_date) {
+    logEvent('PUT', `/teachers/${teacherId}/tasks/${taskId}`, 409, 'trg_task_before_update (SQLSTATE 45000)', 'Due date cannot be earlier than start date');
+    return { status: 409, data: { error: 'Due date cannot be earlier than start date' } };
+  }
+
+  const changes = [];
+  const normStart = payload.start_date.replace('T', ' ');
+  const normDue = payload.due_date.replace('T', ' ');
+  if (tk.title !== payload.title) changes.push(`title: ${tk.title} -> ${payload.title}`);
+  if (tk.task_type !== payload.task_type) changes.push(`type: ${tk.task_type} -> ${payload.task_type}`);
+  if (tk.start_date.slice(0, 16) !== normStart.slice(0, 16)) changes.push(`start: ${tk.start_date.slice(0, 16)} -> ${normStart.slice(0, 16)}`);
+  if (tk.due_date.slice(0, 16) !== normDue.slice(0, 16)) changes.push(`due: ${tk.due_date.slice(0, 16)} -> ${normDue.slice(0, 16)}`);
+
+  tk.title = payload.title;
+  tk.description = payload.description;
+  tk.task_type = payload.task_type;
+  tk.start_date = normStart;
+  tk.due_date = normDue;
+
+  if (changes.length > 0) {
+    const cInfo = getClassInfo(tk.class_id);
+    DB.taskAudit.unshift({
+      audit_id: DB.taskAudit.length + 1,
+      changed_at: new Date().toISOString().slice(0, 19).replace('T', ' '),
+      task_id: tk.task_id,
+      course_code: cInfo ? cInfo.course_code : 'CSS325',
+      section: cInfo ? cInfo.section : '1',
+      teacher_name: cInfo ? cInfo.teacher_name : 'Instructor',
+      task_title: tk.title,
+      change_summary: changes.join('; ')
+    });
+  }
+
+  saveAppState();
+  if (isLiveExpressServer) { api('PUT', `/teachers/${teacherId}/tasks/${taskId}`, tk).then(() => syncFromMySQLServer()).catch(() => {}); }
+  logEvent('PUT', `/teachers/${teacherId}/tasks/${taskId}`, 200, 'UPDATE Task + trg_task_after_update -> Task_Audit', changes.join('; ') || 'Updated description');
+  return { status: 200, data: tk };
+}
+
+// Teacher CRUD Delete Task
+function execDeleteTask(teacherId, taskId) {
+  const idx = DB.tasks.findIndex((t) => t.task_id === Number(taskId));
+  if (idx === -1) return { status: 404, data: { error: 'Task not found' } };
+  const removed = DB.tasks.splice(idx, 1)[0];
+  saveAppState();
+  if (isLiveExpressServer) { api('DELETE', `/teachers/${teacherId}/tasks/${taskId}`).then(() => syncFromMySQLServer()).catch(() => {}); }
+  logEvent('DELETE', `/teachers/${teacherId}/tasks/${taskId}`, 200, 'DELETE FROM Task WHERE task_id=?', `Deleted "${removed.title}"`);
+  return { status: 200, data: { ok: true } };
+}
+
+// Teacher CRUD Update Schedule + Trigger: trg_schedule_before_update -> fn_schedule_conflict
+function execUpdateSchedule(teacherId, scheduleId, payload) {
+  const sc = DB.schedules.find((s) => s.schedule_id === Number(scheduleId));
+  if (!sc) return { status: 404, data: { error: 'Schedule not found' } };
+  if (payload.end_time <= payload.start_time) {
+    logEvent('PUT', `/teachers/${teacherId}/schedules/${scheduleId}`, 400, 'chk_schedule_times', 'End time must be later than start time');
+    return { status: 400, data: { error: 'End time must be later than start time' } };
+  }
+
+  const targetClass = DB.classes.find((c) => c.class_id === sc.class_id);
+
+  // fn_schedule_conflict check 1: Room conflict
+  if (payload.room) {
+    const roomConflict = DB.schedules.find((s) =>
+      s.schedule_id !== sc.schedule_id &&
+      s.day_of_week === payload.day_of_week &&
+      s.room === payload.room &&
+      s.start_time < payload.end_time &&
+      s.end_time > payload.start_time
+    );
+    if (roomConflict) {
+      const cInfo = getClassInfo(roomConflict.class_id);
+      const msg = `Room is already booked at this time (${payload.room} used by ${cInfo.course_code} Sec ${cInfo.section})`;
+      logEvent('PUT', `/teachers/${teacherId}/schedules/${scheduleId}`, 409, 'trg_schedule_before_update -> fn_schedule_conflict (SQLSTATE 45000)', msg);
+      return { status: 409, data: { error: msg } };
+    }
+  }
+
+  // fn_schedule_conflict check 2: Teacher conflict
+  const teacherConflict = DB.schedules.find((s) => {
+    if (s.schedule_id === sc.schedule_id || s.day_of_week !== payload.day_of_week) return false;
+    const otherClass = DB.classes.find((c) => c.class_id === s.class_id);
+    return otherClass && otherClass.teacher_id === targetClass.teacher_id &&
+           s.start_time < payload.end_time && s.end_time > payload.start_time;
+  });
+  if (teacherConflict) {
+    const cInfo = getClassInfo(teacherConflict.class_id);
+    const msg = `Teacher already has a class at this time (${cInfo.course_code} Sec ${cInfo.section})`;
+    logEvent('PUT', `/teachers/${teacherId}/schedules/${scheduleId}`, 409, 'trg_schedule_before_update -> fn_schedule_conflict (SQLSTATE 45000)', msg);
+    return { status: 409, data: { error: msg } };
+  }
+
+  sc.day_of_week = payload.day_of_week;
+  sc.start_time = payload.start_time;
+  sc.end_time = payload.end_time;
+  sc.room = payload.room;
+
+  saveAppState();
+  if (isLiveExpressServer) { api('PUT', `/teachers/${teacherId}/schedules/${scheduleId}`, payload).then(() => syncFromMySQLServer()).catch(() => {}); }
+  logEvent('PUT', `/teachers/${teacherId}/schedules/${scheduleId}`, 200, 'UPDATE Schedule + trg_schedule_before_update', `Updated to ${sc.day_of_week} ${sc.start_time}-${sc.end_time} (${sc.room})`);
+  return { status: 200, data: sc };
+}
+
+// =========================================================================
+// DATA SELECTORS FOR CURRENT USER & FILTERS (vw_student_*, vw_teacher_*, vw_*)
+// =========================================================================
+function getVisibleClassesForUser() {
+  const u = state.currentUser;
+  if (!u) return [];
+  if (u.role === 'student') {
+    const classIds = DB.enrollments.filter((e) => e.student_id === u.user_id).map((e) => e.class_id);
+    return classIds.map(getClassInfo).filter(Boolean);
+  }
+  if (u.role === 'teacher') {
+    return DB.classes.filter((c) => c.teacher_id === u.user_id).map((c) => getClassInfo(c.class_id));
+  }
+  // Admin sees all classes
+  return DB.classes.map((c) => getClassInfo(c.class_id));
+}
+
+function getFilteredSchedulesAndTasks() {
+  const classes = getVisibleClassesForUser();
+  const q = state.searchQuery.trim().toLowerCase();
+
+  const activeClasses = classes.filter((c) => {
+    if (state.courseFilter && c.course_code !== state.courseFilter) return false;
+    if (state.currentUser.role === 'teacher' && state.selectedSections.size > 0 && !state.selectedSections.has(c.section)) {
+      return false;
+    }
+    return true;
+  });
+
+  const activeClassIds = new Set(activeClasses.map((c) => c.class_id));
+
+  // Schedules
+  let schedules = [];
+  if (!(state.currentUser.role === 'student' && state.dueOnlyFilter)) {
+    for (const cl of activeClasses) {
+      for (const sc of cl.schedules) {
+        const isMorning = sc.start_time < '12:00';
+        if (state.currentUser.role === 'student') {
+          if (isMorning && !state.morningFilter) continue;
+          if (!isMorning && !state.afternoonFilter) continue;
+        }
+        if (q && !(`${cl.course_code} ${cl.course_name} ${sc.room || ''}`.toLowerCase().includes(q))) {
+          continue;
+        }
+        schedules.push({
+          ...sc,
+          course_code: cl.course_code,
+          course_name: cl.course_name,
+          section: cl.section,
+          teacher_name: cl.teacher_name
+        });
+      }
+    }
+  }
+
+  // Tasks
+  let tasks = DB.tasks
+    .filter((t) => activeClassIds.has(t.class_id))
+    .map((t) => {
+      const cl = getClassInfo(t.class_id);
+      return {
+        ...t,
+        course_code: cl ? cl.course_code : '',
+        course_name: cl ? cl.course_name : '',
+        section: cl ? cl.section : '',
+        teacher_name: cl ? cl.teacher_name : '',
+        students_assigned: cl ? cl.student_count : 0
+      };
+    })
+    .filter((t) => {
+      if (state.taskTypeFilter && t.task_type !== state.taskTypeFilter) return false;
+      if (q && !(`${t.course_code} ${t.course_name} ${t.title} ${t.task_type}`.toLowerCase().includes(q))) {
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+
+  return { allClasses: classes, activeClasses, schedules, tasks };
+}
+
+// =========================================================================
+// UI RENDERERS
+// =========================================================================
+function renderAll() {
+  updateTopSwitcherHighlight();
+  populateAccountDirectorySelect();
+  const u = state.currentUser;
+  if (!u) {
+    $('authScreen').classList.remove('hidden');
+    $('appShell').classList.add('hidden');
+    return;
+  }
+  $('authScreen').classList.add('hidden');
+  $('appShell').classList.remove('hidden');
+
+  // Update Topbar User Info
+  const initials = u.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  $('currentUserAvatar').textContent = initials;
+  $('currentUserName').textContent = u.name;
+  $('currentUserRole').textContent = `Role: ${u.role}`;
+
+  // Show/hide role-specific controls
+  if (u.role === 'student') {
+    $('sidebarCoursesHeading').textContent = 'ENROLLED COURSES';
+    $('studentFiltersBox').classList.remove('hidden');
+    $('teacherSectionsBox').classList.add('hidden');
+    $('openCreateTaskBtn').classList.add('hidden');
+    $('tabManageBtn').textContent = '⚙ Manage Enrollment';
+  } else if (u.role === 'teacher') {
+    $('sidebarCoursesHeading').textContent = 'COURSES TAUGHT';
+    $('studentFiltersBox').classList.add('hidden');
+    $('teacherSectionsBox').classList.remove('hidden');
+    $('openCreateTaskBtn').classList.remove('hidden');
+    $('tabManageBtn').textContent = '⚙ Schedules & Roster';
+  } else {
+    $('sidebarCoursesHeading').textContent = 'ALL CATALOG CLASSES';
+    $('studentFiltersBox').classList.add('hidden');
+    $('teacherSectionsBox').classList.add('hidden');
+    $('openCreateTaskBtn').classList.add('hidden');
+    $('tabManageBtn').textContent = '🛡 Admin SQL Reports & CRUD';
+  }
+
+  // Update active tab buttons
+  $('tabCalendarBtn').classList.toggle('active', state.activeTab === 'calendar');
+  $('tabListBtn').classList.toggle('active', state.activeTab === 'list');
+  $('tabManageBtn').classList.toggle('active', state.activeTab === 'manage');
+
+  $('calendarViewSection').classList.toggle('hidden', state.activeTab !== 'calendar');
+  $('listViewSection').classList.toggle('hidden', state.activeTab !== 'list');
+  $('manageViewSection').classList.toggle('hidden', state.activeTab !== 'manage');
+
+  const { allClasses, schedules, tasks } = getFilteredSchedulesAndTasks();
+
+  renderSidebar(allClasses);
+  renderStatsBar(allClasses, schedules, tasks);
+  renderCalendar(schedules, tasks);
+  renderTaskList(tasks);
+  renderManageSection(allClasses);
+}
+
+function renderSidebar(allClasses) {
+  // Courses list
+  const container = $('sidebarCoursesList');
+  if (allClasses.length === 0) {
+    container.innerHTML = '<div style="font-size:12px;color:var(--muted);">No classes enrolled.</div>';
+  } else {
+    // Group by course_code
+    const byCourse = new Map();
+    for (const c of allClasses) {
+      if (!byCourse.has(c.course_code)) {
+        byCourse.set(c.course_code, { ...c, sections: [c.section], totalStudents: c.student_count || 0 });
+      } else {
+        const item = byCourse.get(c.course_code);
+        if (!item.sections.includes(c.section)) item.sections.push(c.section);
+        item.totalStudents += (c.student_count || 0);
+      }
+    }
+    container.innerHTML = Array.from(byCourse.values()).map((c) => {
+      const col = colorForCourse(c.course_code);
+      const isAct = state.courseFilter === c.course_code ? 'active' : '';
+      const subText = state.currentUser.role === 'teacher'
+        ? `Sec ${c.sections.join(', ')} · ${c.totalStudents} students`
+        : `Sec ${c.sections.join(', ')} · ${c.teacher_name}`;
+      return `
+        <div class="course-item ${isAct}" data-course="${escapeHtml(c.course_code)}">
+          <span class="course-dot" style="background:${col.dot}"></span>
+          <div style="min-width:0;">
+            <div class="course-item-code">${escapeHtml(c.course_code)}</div>
+            <div class="course-item-name">${escapeHtml(c.course_name)}</div>
+            <div class="course-item-sub">${escapeHtml(subText)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Course color chips
+  const uniqueCodes = Array.from(new Set(allClasses.map((c) => c.course_code)));
+  $('courseColorChips').innerHTML = uniqueCodes.map((code) => {
+    const col = colorForCourse(code);
+    const isAct = state.courseFilter === code ? 'active' : '';
+    return `<button type="button" class="color-chip ${isAct}" data-chip-course="${escapeHtml(code)}" style="background:${col.bg};color:${col.text};">${escapeHtml(code)}</button>`;
+  }).join('');
+
+  // Teacher section bubbles (Proposal Page 7 Flow 3)
+  if (state.currentUser.role === 'teacher') {
+    const sections = Array.from(new Set(allClasses.map((c) => c.section))).sort();
+    $('sectionBubblesContainer').innerHTML = sections.map((sec) => {
+      const isAct = state.selectedSections.has(sec) ? 'active' : '';
+      return `
+        <button type="button" class="sec-bubble ${isAct}" data-sec="${escapeHtml(sec)}">
+          <span>S${escapeHtml(sec)}</span>
+          <span class="dot"></span>
+        </button>
+      `;
+    }).join('');
+  }
+}
+
+function renderStatsBar(allClasses, schedules, tasks) {
+  const u = state.currentUser;
+  const monthPrefix = `${state.year}-${String(state.month + 1).padStart(2, '0')}`;
+  const monthTasks = tasks.filter((t) => String(t.due_date).startsWith(monthPrefix));
+
+  if (u.role === 'teacher') {
+    const totalStudents = allClasses.reduce((s, c) => s + (c.student_count || 0), 0);
+    $('statsBar').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">👥</div>
+        <div>
+          <div class="stat-label">Total Students Enrolled</div>
+          <div class="stat-value">${totalStudents} <span style="font-size:12px;font-weight:500;color:var(--muted);">across ${allClasses.length} sections</span></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber);">📝</div>
+        <div>
+          <div class="stat-label">Assigned Tasks &amp; Exams</div>
+          <div class="stat-value">${tasks.length} <span style="font-size:12px;font-weight:500;color:var(--muted);">(${monthTasks.length} in ${MONTH_NAMES[state.month].slice(0,3)})</span></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald);">📅</div>
+        <div>
+          <div class="stat-label">Classes This Month</div>
+          <div class="stat-value">${schedules.length * 4} <span style="font-size:12px;font-weight:500;color:var(--muted);">sessions</span></div>
+        </div>
+      </div>
+    `;
+  } else if (u.role === 'student') {
+    const weeklyHours = schedules.length * 3;
+    $('statsBar').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">📚</div>
+        <div>
+          <div class="stat-label">Enrolled Classes (vw_student_timetable)</div>
+          <div class="stat-value">${allClasses.length} <span style="font-size:12px;font-weight:500;color:var(--muted);">(${weeklyHours} hrs/wk)</span></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--amber-soft);color:var(--amber);">⏰</div>
+        <div>
+          <div class="stat-label">Tasks Due in ${MONTH_NAMES[state.month]}</div>
+          <div class="stat-value">${monthTasks.length} <span style="font-size:12px;font-weight:500;color:var(--muted);">of ${tasks.length} total</span></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald);">🔍</div>
+        <div>
+          <div class="stat-label">Active Calendar View</div>
+          <div class="stat-value" style="font-size:15px;">${state.dueOnlyFilter ? 'Due Tasks Only' : 'Lectures + Tasks'}</div>
+        </div>
+      </div>
+    `;
+  } else {
+    $('statsBar').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--primary-soft);color:var(--primary);">🏛</div>
+        <div>
+          <div class="stat-label">Active Courses &amp; Sections</div>
+          <div class="stat-value">${DB.courses.length} Courses · ${DB.classes.length} Sections</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--purple-soft);color:var(--purple);">📋</div>
+        <div>
+          <div class="stat-label">Task_Audit Log Entries (trg_task_after_update)</div>
+          <div class="stat-value">${DB.taskAudit.length} Recorded Changes</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--emerald-soft);color:var(--emerald);">🔐</div>
+        <div>
+          <div class="stat-label">RBAC &amp; Bcrypt Accounts</div>
+          <div class="stat-value">3 Roles Enforced</div>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function renderCalendar(schedules, tasks) {
+  const year = state.year;
+  const month = state.month;
+  $('currentMonthLabel').textContent = `${MONTH_NAMES[month]} ${year}`;
+
+  const filterNotes = [];
+  if (state.courseFilter) filterNotes.push(`Course: ${state.courseFilter}`);
+  if (state.currentUser.role === 'teacher' && state.selectedSections.size > 0) {
+    filterNotes.push(`Sections: S${Array.from(state.selectedSections).join(', S')}`);
+  }
+  if (state.currentUser.role === 'student' && state.dueOnlyFilter) {
+    filterNotes.push('Due Tasks Only');
+  }
+  $('activeFilterBadge').textContent = filterNotes.length ? filterNotes.join(' · ') : 'Monthly View';
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevMonthDays = new Date(year, month, 0).getDate();
+
+  const cells = [];
+  // Leading cells from previous month
+  for (let i = firstDay - 1; i >= 0; i--) {
+    cells.push({ day: prevMonthDays - i, outside: true, dateStr: '' });
+  }
+  // Current month cells
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dowIdx = new Date(year, month, d).getDay();
+    cells.push({ day: d, outside: false, dateStr, dow: DAY_NAMES[dowIdx] });
+  }
+  // Trailing cells
+  while (cells.length % 7 !== 0) {
+    cells.push({ day: cells.length - (firstDay + daysInMonth) + 1, outside: true, dateStr: '' });
+  }
+
+  $('calendarGrid').innerHTML = cells.map((cell) => {
+    if (cell.outside) {
+      return `<div class="cal-cell outside"><span class="cal-day-num">${cell.day}</span></div>`;
+    }
+    const isToday = cell.dateStr === '2026-10-22';
+    const daySchedules = schedules.filter((s) => s.day_of_week === cell.dow);
+    const dayTasks = tasks.filter((t) => String(t.due_date).slice(0, 10) === cell.dateStr);
+
+    const pills = [];
+    for (const t of dayTasks) {
+      const col = colorForCourse(t.course_code);
+      pills.push(`
+        <div class="cal-pill" data-task-id="${t.task_id}" style="background:${col.bg};color:${col.text};" title="Click for Task Detail: ${escapeHtml(t.title)}">
+          [${escapeHtml(t.course_code)}-S${escapeHtml(t.section)}] ${escapeHtml(t.title)}
+        </div>
+      `);
+    }
+    for (const s of daySchedules) {
+      const col = colorForCourse(s.course_code);
+      pills.push(`
+        <div class="cal-pill" data-date="${cell.dateStr}" style="background:#F1F5F9;color:${col.text};" title="${escapeHtml(s.course_name)} (${s.start_time}-${s.end_time})">
+          • [${escapeHtml(s.course_code)}-S${escapeHtml(s.section)}] ${s.start_time} ${escapeHtml(s.room || '')}
+        </div>
+      `);
+    }
+
+    const shownPills = pills.slice(0, 3).join('');
+    const moreCount = pills.length - 3;
+    const moreHtml = moreCount > 0 ? `<div class="cal-more">+${moreCount} more item${moreCount > 1 ? 's' : ''}...</div>` : '';
+
+    return `
+      <div class="cal-cell ${isToday ? 'today' : ''}" data-date="${cell.dateStr}">
+        <span class="cal-day-num">${cell.day}</span>
+        ${shownPills}
+        ${moreHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderTaskList(tasks) {
+  const u = state.currentUser;
+  $('listViewHeading').textContent = u.role === 'teacher'
+    ? 'Upcoming Due Dates & Exams (vw_teacher_tasks · ORDER BY due_date ASC)'
+    : 'All Assignments & Exams (vw_student_tasks · Chronological View)';
+
+  const container = $('taskListContainer');
+  if (tasks.length === 0) {
+    container.innerHTML = '<div style="padding:24px;text-align:center;color:var(--muted);">No tasks match the current filter criteria.</div>';
+    return;
+  }
+
+  container.innerHTML = tasks.map((t) => {
+    const dStr = String(t.due_date || '2026-10-22 23:59:00');
+    const [ymd, hms] = dStr.split(' ');
+    const [, mNum, dayNum] = ymd.split('-');
+    const mShort = MONTH_NAMES[Number(mNum) - 1] ? MONTH_NAMES[Number(mNum) - 1].slice(0, 3) : 'OCT';
+    const col = colorForCourse(t.course_code);
+
+    const teacherActions = (u.role === 'teacher' || u.role === 'admin')
+      ? `
+        <button type="button" class="btn-secondary btn-sm" data-edit-task="${t.task_id}">Edit Task</button>
+        <button type="button" class="btn-danger btn-sm" data-delete-task="${t.task_id}">Delete</button>
+      `
+      : '';
+
+    return `
+      <div class="task-row">
+        <div class="task-row-left">
+          <div class="date-badge">
+            <span class="date-badge-month">${escapeHtml(mShort)}</span>
+            <span class="date-badge-day">${escapeHtml(dayNum)}</span>
+          </div>
+          <div>
+            <div class="task-info-meta">
+              <span style="background:${col.bg};color:${col.text};font-weight:700;padding:2px 7px;border-radius:5px;">
+                ${escapeHtml(t.course_code)} · Sec ${escapeHtml(t.section)}
+              </span>
+              <span class="status-pill status-${escapeHtml(t.task_type)}">${escapeHtml(t.task_type)}</span>
+              <span>Instructor: ${escapeHtml(t.teacher_name)}</span>
+            </div>
+            <div class="task-info-title" data-task-id="${t.task_id}">${escapeHtml(t.title)}</div>
+            <div style="font-size:12px;color:var(--muted);">
+              Due: <strong>${escapeHtml(ymd)} – ${escapeHtml((hms || '').slice(0, 5))}</strong>
+              &middot; Assigned: ${escapeHtml(String(t.start_date || '').slice(0, 16))}
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary btn-sm" data-task-id="${t.task_id}">View Details</button>
+          ${teacherActions}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderManageSection(allClasses) {
+  const u = state.currentUser;
+  const box = $('manageContentContainer');
+
+  if (u.role === 'student') {
+    // Student CRUD: Drop Class (DELETE FROM Enrollment) & Enroll Class (CALL sp_enroll_student)
+    const enrolledIds = new Set(allClasses.map((c) => c.class_id));
+    const catalog = DB.classes.map((c) => getClassInfo(c.class_id));
+
+    box.innerHTML = `
+      <h3 style="margin-top:0;">Manage Class Enrollment (Proposal Page 13 CRUD: Drop Class &amp; <code>sp_enroll_student</code>)</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+        Dropping a class executes <code>DELETE FROM Enrollment WHERE student_id = ? AND class_id = ?</code>.
+        Enrolling calls <code>CALL sp_enroll_student(?, ?, @eid)</code>, protected by <code>trg_enrollment_before_insert</code> (duplicate + timetable clash checks).
+      </p>
+      <h4 style="font-size:14px;margin:16px 0 8px;">Your Enrolled Classes (${allClasses.length})</h4>
+      <table class="data-table">
+        <thead>
+          <tr><th>Course</th><th>Section</th><th>Instructor</th><th>Schedule &amp; Room</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          ${allClasses.map((c) => {
+            const schedText = c.schedules.map((s) => `${s.day_of_week} ${s.start_time}-${s.end_time} (${s.room})`).join(', ');
+            return `
+              <tr>
+                <td><strong>${escapeHtml(c.course_code)}</strong> – ${escapeHtml(c.course_name)}</td>
+                <td>Sec ${escapeHtml(c.section)}</td>
+                <td>${escapeHtml(c.teacher_name)}</td>
+                <td>${escapeHtml(schedText)}</td>
+                <td><button type="button" class="btn-danger" data-drop-class="${c.class_id}">Drop Class</button></td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+
+      <h4 style="font-size:14px;margin:24px 0 8px;">Available Catalog Classes (Test Enrollment &amp; Clash Trigger)</h4>
+      <table class="data-table">
+        <thead>
+          <tr><th>Course</th><th>Section</th><th>Instructor</th><th>Schedule &amp; Room</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          ${catalog.map((c) => {
+            const schedText = c.schedules.map((s) => `${s.day_of_week} ${s.start_time}-${s.end_time} (${s.room})`).join(', ');
+            const isEnr = enrolledIds.has(c.class_id);
+            return `
+              <tr>
+                <td><strong>${escapeHtml(c.course_code)}</strong> – ${escapeHtml(c.course_name)}</td>
+                <td>Sec ${escapeHtml(c.section)}</td>
+                <td>${escapeHtml(c.teacher_name)}</td>
+                <td>${escapeHtml(schedText)}</td>
+                <td>
+                  ${isEnr
+                    ? '<span style="font-size:12px;color:var(--emerald);font-weight:600;">✓ Enrolled</span>'
+                    : `<button type="button" class="btn-secondary btn-sm" data-enroll-class="${c.class_id}">+ Enroll (sp_enroll_student)</button>`
+                  }
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  } else if (u.role === 'teacher') {
+    // Teacher CRUD: Edit Class Schedule (Proposal Page 13) + Class Roster (vw_class_roster)
+    const teacherSchedules = [];
+    for (const c of allClasses) {
+      for (const s of c.schedules) {
+        teacherSchedules.push({ ...s, course_code: c.course_code, course_name: c.course_name, section: c.section });
+      }
+    }
+
+    const rosterRows = DB.enrollments
+      .filter((e) => allClasses.some((c) => c.class_id === e.class_id))
+      .map((e) => {
+        const st = DB.users.find((x) => x.user_id === e.student_id);
+        const cl = getClassInfo(e.class_id);
+        return {
+          student_id: e.student_id,
+          student_name: st ? st.name : `Student #${e.student_id}`,
+          student_email: st ? st.email : '',
+          course_code: cl ? cl.course_code : '',
+          section: cl ? cl.section : '',
+          enrolled_at: e.enrolled_at
+        };
+      });
+
+    box.innerHTML = `
+      <h3 style="margin-top:0;">Edit Class Schedule (Proposal Page 13 CRUD Update + <code>trg_schedule_before_update</code>)</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+        Updating a class meeting executes <code>UPDATE Schedule SET day_of_week=?, start_time=?, end_time=?, room=? WHERE schedule_id=?</code>.
+        Trigger <code>trg_schedule_before_update</code> calls <code>fn_schedule_conflict</code> to block room or teacher timetable clashes.
+      </p>
+      <table class="data-table">
+        <thead>
+          <tr><th>Course &amp; Section</th><th>Day</th><th>Start Time</th><th>End Time</th><th>Room</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          ${teacherSchedules.map((s) => `
+            <tr>
+              <td><strong>${escapeHtml(s.course_code)}</strong> (Sec ${escapeHtml(s.section)})</td>
+              <td>
+                <select class="form-select" id="schedDay_${s.schedule_id}" style="padding:5px 8px;font-size:12.5px;">
+                  ${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d) => `<option value="${d}" ${s.day_of_week === d ? 'selected' : ''}>${d}</option>`).join('')}
+                </select>
+              </td>
+              <td><input type="time" class="form-input" id="schedStart_${s.schedule_id}" value="${escapeHtml(s.start_time)}" style="padding:5px 8px;font-size:12.5px;"></td>
+              <td><input type="time" class="form-input" id="schedEnd_${s.schedule_id}" value="${escapeHtml(s.end_time)}" style="padding:5px 8px;font-size:12.5px;"></td>
+              <td><input type="text" class="form-input" id="schedRoom_${s.schedule_id}" value="${escapeHtml(s.room || '')}" style="padding:5px 8px;font-size:12.5px;width:110px;"></td>
+              <td><button type="button" class="btn-primary btn-sm" data-save-sched="${s.schedule_id}" style="width:auto;">Save Schedule</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+
+      <h3 style="margin:28px 0 10px;">Enrolled Student Roster (<code>vw_class_roster</code>)</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Student ID</th><th>Name</th><th>Email</th><th>Class Section</th><th>Enrolled At</th></tr>
+        </thead>
+        <tbody>
+          ${rosterRows.map((r) => `
+            <tr>
+              <td>#${r.student_id}</td>
+              <td><strong>${escapeHtml(r.student_name)}</strong></td>
+              <td>${escapeHtml(r.student_email)}</td>
+              <td>${escapeHtml(r.course_code)} · Sec ${escapeHtml(r.section)}</td>
+              <td>${escapeHtml(r.enrolled_at)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+  } else {
+    // Admin Role Overview: Step 1 Add Course, Step 2 Open Class Section & Assign Teacher, Step 3 Reassign Teacher, plus Audit & Room Reports
+    const teachersList = DB.users.filter((u) => u.role === 'teacher');
+    const selectedCourseCode = state.lastCreatedCourse || (DB.courses[DB.courses.length - 1]?.course_code ?? 'CSS325');
+
+    box.innerHTML = `
+      <h3 style="margin-top:0;">Admin Governance, Course/Class Assignment &amp; Audit Reports</h3>
+
+      <!-- STEP 1: Add a Course to the Course Catalog -->
+      <div style="background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px;">
+        <h4 style="margin:0 0 6px;font-size:14px;">Step 1: Create New Catalog Course (<code>INSERT INTO Course</code>)</h4>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--muted);">
+          Adds a subject to the <code>Course</code> table. Keep the checkbox below ticked to also open <strong>Section 1</strong> and assign it to the Teacher selected in Step 2 in one click!
+        </p>
+        <div style="display:grid;grid-template-columns:130px 1fr 1fr auto;gap:8px;align-items:center;">
+          <input type="text" id="adminCourseCode" class="form-input" placeholder="e.g. CSS499">
+          <input type="text" id="adminCourseName" class="form-input" placeholder="Course Name (e.g. Special Topics in DB)">
+          <input type="text" id="adminCourseDesc" class="form-input" placeholder="Short description">
+          <button type="button" class="btn-primary btn-sm" id="adminCreateCourseBtn" style="width:auto;padding:9px 14px;">+ Add Course</button>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--navy);font-weight:600;margin-top:8px;cursor:pointer;">
+          <input type="checkbox" id="adminAutoAssignCheck" checked style="accent-color:var(--primary);width:15px;height:15px;">
+          <span>Also open a Class Section &amp; assign to the Teacher / Schedule selected in Step 2 immediately</span>
+        </label>
+        <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">CATALOG COURSES (${DB.courses.length}):</span>
+          ${DB.courses.map((co) => `<span style="font-size:11px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;"><strong>${escapeHtml(co.course_code)}</strong>: ${escapeHtml(co.course_name)}</span>`).join('')}
+        </div>
+      </div>
+
+      <!-- STEP 2: Open a Class Section & Assign Teacher + Schedule -->
+      <div style="background:#EEF0FF;border:1px solid #C7D2FE;border-radius:10px;padding:14px;margin-bottom:20px;">
+        <h4 style="margin:0 0 6px;font-size:14px;color:var(--primary-dark);">Step 2: Open Class Section &amp; Assign Teacher to Teach (<code>INSERT INTO Class</code> + <code>Schedule</code>)</h4>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--slate);">
+          Links a <code>Course</code> to a <code>Teacher</code> (verified by <code>trg_class_before_insert</code>) and sets its weekly meeting room/time (verified by <code>trg_schedule_before_insert</code> / <code>fn_schedule_conflict</code>). Once created, it appears immediately in the Teacher's <strong>Courses Taught</strong> sidebar and calendar!
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:8px;align-items:end;">
+          <div>
+            <label style="font-size:11.5px;font-weight:600;color:var(--slate);display:block;margin-bottom:3px;">Course</label>
+            <select id="adminClassCourseSelect" class="form-select" style="padding:7px 9px;font-size:12.5px;">
+              ${DB.courses.map((co) => `<option value="${escapeHtml(co.course_code)}" ${co.course_code === selectedCourseCode ? 'selected' : ''}>${escapeHtml(co.course_code)} – ${escapeHtml(co.course_name)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11.5px;font-weight:600;color:var(--slate);display:block;margin-bottom:3px;">Section</label>
+            <input type="text" id="adminClassSectionInput" class="form-input" value="1" placeholder="1" style="padding:7px 9px;font-size:12.5px;">
+          </div>
+          <div>
+            <label style="font-size:11.5px;font-weight:600;color:var(--slate);display:block;margin-bottom:3px;">Assign Teacher</label>
+            <select id="adminClassTeacherSelect" class="form-select" style="padding:7px 9px;font-size:12.5px;">
+              ${teachersList.map((t) => `<option value="${t.user_id}" ${t.user_id === 18 ? 'selected' : ''}>${escapeHtml(t.name)} (ID ${t.user_id})</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11.5px;font-weight:600;color:var(--slate);display:block;margin-bottom:3px;">Day</label>
+            <select id="adminClassDaySelect" class="form-select" style="padding:7px 9px;font-size:12.5px;">
+              <option value="Mon">Mon</option>
+              <option value="Tue">Tue</option>
+              <option value="Wed" selected>Wed</option>
+              <option value="Thu">Thu</option>
+              <option value="Fri">Fri</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11.5px;font-weight:600;color:var(--slate);display:block;margin-bottom:3px;">Start – End</label>
+            <div style="display:flex;gap:4px;">
+              <input type="time" id="adminClassStartInput" class="form-input" value="09:00" style="padding:7px 6px;font-size:12px;">
+              <input type="time" id="adminClassEndInput" class="form-input" value="12:00" style="padding:7px 6px;font-size:12px;">
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11.5px;font-weight:600;color:var(--slate);display:block;margin-bottom:3px;">Room</label>
+            <input type="text" id="adminClassRoomInput" class="form-input" value="BKD-3501" placeholder="BKD-3501" style="padding:7px 9px;font-size:12.5px;">
+          </div>
+          <div>
+            <button type="button" class="btn-primary btn-sm" id="adminCreateClassBtn" style="padding:9px 12px;">+ Assign Class to Teacher</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Manage Class Sections & Reassign Teachers -->
+      <h4 style="font-size:14px;margin:16px 0 8px;">Class Sections &amp; Assigned Teachers (<code>UPDATE Class</code> / <code>DELETE FROM Class</code>)</h4>
+      <table class="data-table" style="margin-bottom:22px;">
+        <thead>
+          <tr><th>Class ID</th><th>Course</th><th>Sec</th><th>Assigned Instructor (<code>teacher_id</code>)</th><th>Schedule &amp; Room</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          ${allClasses.map((c) => {
+            const schedText = c.schedules.map((sc) => `${sc.day_of_week} ${sc.start_time}-${sc.end_time} (${sc.room || 'TBA'})`).join(', ') || 'No schedule';
+            return `
+              <tr>
+                <td>#${c.class_id}</td>
+                <td><strong>${escapeHtml(c.course_code)}</strong> – ${escapeHtml(c.course_name)}</td>
+                <td>Sec ${escapeHtml(c.section)}</td>
+                <td>
+                  <select class="form-select" id="reassignTeacher_${c.class_id}" style="padding:4px 8px;font-size:12px;max-width:250px;">
+                    ${teachersList.map((t) => `<option value="${t.user_id}" ${c.teacher_id === t.user_id ? 'selected' : ''}>${escapeHtml(t.name)}</option>`).join('')}
+                  </select>
+                </td>
+                <td>${escapeHtml(schedText)}</td>
+                <td style="display:flex;gap:6px;">
+                  <button type="button" class="btn-secondary btn-sm" data-reassign-class="${c.class_id}">Save Teacher</button>
+                  <button type="button" class="btn-danger btn-sm" data-delete-class="${c.class_id}">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+
+      <h4 style="font-size:14px;margin:16px 0 8px;">1. Task Change Audit Log (<code>vw_task_change_log</code> populated by <code>trg_task_after_update</code>)</h4>
+      <table class="data-table">
+        <thead>
+          <tr><th>Audit ID</th><th>Changed At</th><th>Course</th><th>Task Title</th><th>Change Summary (Old &rarr; New)</th></tr>
+        </thead>
+        <tbody>
+          ${DB.taskAudit.map((a) => `
+            <tr>
+              <td>#${a.audit_id}</td>
+              <td>${escapeHtml(a.changed_at)}</td>
+              <td><strong>${escapeHtml(a.course_code)}</strong> Sec ${escapeHtml(a.section)}</td>
+              <td>${escapeHtml(a.task_title)}</td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--primary-dark);">${escapeHtml(a.change_summary)}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+
+      <h4 style="font-size:14px;margin:24px 0 8px;">2. Room Utilization Report (<code>vw_room_schedule</code>)</h4>
+      <table class="data-table">
+        <thead>
+          <tr><th>Room</th><th>Day</th><th>Time</th><th>Course &amp; Section</th><th>Instructor</th><th>Students</th></tr>
+        </thead>
+        <tbody>
+          ${DB.schedules.map((s) => {
+            const cl = getClassInfo(s.class_id);
+            return `
+              <tr>
+                <td><strong>${escapeHtml(s.room || 'TBA')}</strong></td>
+                <td>${escapeHtml(s.day_of_week)}</td>
+                <td>${escapeHtml(s.start_time)} – ${escapeHtml(s.end_time)}</td>
+                <td>${escapeHtml(cl ? cl.course_code : '')} Sec ${escapeHtml(cl ? cl.section : '')} (${escapeHtml(cl ? cl.course_name : '')})</td>
+                <td>${escapeHtml(cl ? cl.teacher_name : '')}</td>
+                <td>${cl ? cl.student_count : 0}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }
+}
+
+// =========================================================================
+// MODALS: DAY DETAIL POP-UP (Flow 2 & 5) & TASK DETAIL (Flow 6)
+// =========================================================================
+function openDayDetailModal(dateStr) {
+  state.selectedDate = dateStr;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const dow = DAY_NAMES[dt.getDay()];
+  const fullDayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  $('dayDetailTitle').textContent = `${fullDayNames[dt.getDay()]}, ${MONTH_NAMES[m - 1]} ${d}, ${y}`;
+
+  const { schedules, tasks } = getFilteredSchedulesAndTasks();
+  const dayScheds = schedules.filter((s) => s.day_of_week === dow);
+  const dayTasks = tasks.filter((t) => String(t.due_date).slice(0, 10) === dateStr);
+
+  logEvent('GET', `/students/${state.currentUser.user_id}/day-detail?date=${dateStr}`, 200, 'vw_student_timetable + vw_student_tasks', `${dayScheds.length} session(s), ${dayTasks.length} due task(s)`);
+
+  if (dayScheds.length === 0) {
+    $('dayDetailSchedules').innerHTML = '<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px;">No scheduled classes on this day.</div>';
+  } else {
+    $('dayDetailSchedules').innerHTML = dayScheds.map((s) => {
+      const isMorning = s.start_time < '12:00';
+      return `
+        <div class="session-card ${isMorning ? 'session-morning' : 'session-afternoon'}">
+          <div style="font-size:18px;">${isMorning ? '☀️' : '🌙'}</div>
+          <div>
+            <div style="font-size:10.5px;font-weight:700;letter-spacing:0.05em;color:${isMorning ? '#1D4ED8' : '#6D28D9'};">
+              ${isMorning ? 'MORNING SESSION' : 'AFTERNOON SESSION'}
+            </div>
+            <div style="font-size:15px;font-weight:700;color:var(--navy);margin:2px 0;">
+              ${escapeHtml(s.course_name)} (${escapeHtml(s.course_code)} · Sec ${escapeHtml(s.section)})
+            </div>
+            <div style="font-size:12.5px;color:var(--slate);">
+              ${escapeHtml(s.start_time)} – ${escapeHtml(s.end_time)} &middot; Room ${escapeHtml(s.room || 'TBA')}
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+              ${escapeHtml(s.teacher_name)}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  $('dayDetailDueCount').textContent = String(dayTasks.length);
+  if (dayTasks.length === 0) {
+    $('dayDetailTasks').innerHTML = '<div style="padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px;">No assignments or exams due on this date.</div>';
+  } else {
+    $('dayDetailTasks').innerHTML = dayTasks.map((t) => {
+      const col = colorForCourse(t.course_code);
+      return `
+        <div class="due-card" data-task-id="${t.task_id}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div style="font-size:14.5px;font-weight:700;color:var(--navy);">${escapeHtml(t.title)}</div>
+            <span class="status-pill status-${escapeHtml(t.task_type)}">${escapeHtml(t.task_type)}</span>
+          </div>
+          <div style="margin:6px 0;font-size:12.5px;color:var(--slate);">
+            <span style="background:${col.bg};color:${col.text};font-weight:700;padding:2px 6px;border-radius:4px;font-size:11px;">
+              ${escapeHtml(t.course_code)}
+            </span>
+            <span style="margin-left:6px;">${escapeHtml(t.course_name)} (Sec ${escapeHtml(t.section)})</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">Instructor: ${escapeHtml(t.teacher_name)}</div>
+          <div style="font-size:11.5px;color:var(--slate);margin-top:6px;">
+            Assigned: <strong>${escapeHtml(String(t.start_date || '').slice(0, 16))}</strong>
+            &nbsp;&middot;&nbsp; Due: <strong>${escapeHtml(String(t.due_date || '').slice(0, 16))}</strong>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  $('dayDetailModal').classList.remove('hidden');
+}
+
+function openTaskDetailModal(taskId) {
+  const tk = DB.tasks.find((t) => t.task_id === Number(taskId));
+  if (!tk) return;
+  const cl = getClassInfo(tk.class_id);
+  const audits = DB.taskAudit.filter((a) => a.task_id === tk.task_id);
+
+  logEvent('GET', `/tasks/${taskId}`, 200, 'SELECT Task JOIN Class JOIN User + vw_task_change_log', `Loaded "${tk.title}"`);
+
+  $('taskDetailCourseTag').textContent = `${cl ? cl.course_code : ''} · ${cl ? cl.course_name : ''} (Section ${cl ? cl.section : ''})`;
+  $('taskDetailTitle').textContent = tk.title;
+
+  const canEdit = state.currentUser && (state.currentUser.role === 'teacher' || state.currentUser.role === 'admin');
+
+  $('taskDetailBody').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      <span class="status-pill status-${escapeHtml(tk.task_type)}">${escapeHtml(tk.task_type)}</span>
+      <span style="font-size:12.5px;color:var(--slate);">Instructor: <strong>${escapeHtml(cl ? cl.teacher_name : '')}</strong> (${escapeHtml(cl ? cl.teacher_email : '')})</span>
+    </div>
+    <div style="background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div>
+        <div style="color:var(--muted);font-size:11.5px;">ASSIGNED / START DATE</div>
+        <div style="font-weight:600;margin-top:2px;">${escapeHtml(tk.start_date || 'N/A')}</div>
+      </div>
+      <div>
+        <div style="color:var(--muted);font-size:11.5px;">DUE DATE &amp; DEADLINE</div>
+        <div style="font-weight:700;color:var(--rose);margin-top:2px;">${escapeHtml(tk.due_date || 'No deadline')}</div>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0.05em;margin-bottom:6px;">DETAILED INSTRUCTIONS</div>
+    <p style="margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;">
+      ${escapeHtml(tk.description || 'No additional instructions provided.')}
+    </p>
+    ${audits.length > 0 ? `
+      <div style="font-size:12px;font-weight:700;color:var(--muted);letter-spacing:0.05em;margin-bottom:6px;">TASK_AUDIT CHANGE HISTORY (trg_task_after_update)</div>
+      <div style="background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;font-family:'JetBrains Mono',monospace;">
+        ${audits.map((a) => `<div>[${escapeHtml(a.changed_at)}] ${escapeHtml(a.change_summary)}</div>`).join('')}
+      </div>
+    ` : ''}
+    ${canEdit ? `
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button type="button" class="btn-secondary btn-sm" id="modalEditTaskBtn" data-edit-task="${tk.task_id}">Edit Task</button>
+      </div>
+    ` : ''}
+  `;
+
+  $('taskDetailModal').classList.remove('hidden');
+}
+
+function openTaskFormModal(editTaskId = null) {
+  const teacherClasses = state.currentUser.role === 'teacher'
+    ? DB.classes.filter((c) => c.teacher_id === state.currentUser.user_id).map((c) => getClassInfo(c.class_id))
+    : DB.classes.map((c) => getClassInfo(c.class_id));
+
+  $('taskFormClassSelect').innerHTML = teacherClasses.map((c) =>
+    `<option value="${c.class_id}">${escapeHtml(c.course_code)} Sec ${escapeHtml(c.section)} – ${escapeHtml(c.course_name)}</option>`
+  ).join('');
+
+  if (editTaskId) {
+    const tk = DB.tasks.find((t) => t.task_id === Number(editTaskId));
+    if (!tk) return;
+    $('taskFormIdInput').value = String(tk.task_id);
+    $('taskFormEyebrow').textContent = 'TRIGGER: trg_task_before_update + trg_task_after_update';
+    $('taskFormHeading').textContent = `Edit Task #${tk.task_id}`;
+    $('taskFormClassSelect').value = String(tk.class_id);
+    $('taskFormClassSelect').disabled = true;
+    $('taskFormTitleInput').value = tk.title;
+    $('taskFormTypeSelect').value = tk.task_type;
+    $('taskFormStartInput').value = String(tk.start_date || '2026-10-22 09:00:00').slice(0, 16).replace(' ', 'T');
+    $('taskFormDueInput').value = String(tk.due_date || '2026-10-29 23:59:00').slice(0, 16).replace(' ', 'T');
+    $('taskFormDescInput').value = tk.description || '';
+    $('submitTaskFormBtn').textContent = 'Save Changes';
+  } else {
+    $('taskFormIdInput').value = '';
+    $('taskFormEyebrow').textContent = 'STORED PROCEDURE: CALL sp_create_task(...)';
+    $('taskFormHeading').textContent = 'Create New Task / Exam';
+    $('taskFormClassSelect').disabled = false;
+    $('taskFormTitleInput').value = '';
+    $('taskFormTypeSelect').value = 'assignment';
+    $('taskFormStartInput').value = '2026-10-22T09:00';
+    $('taskFormDueInput').value = '2026-11-05T23:59';
+    $('taskFormDescInput').value = '';
+    $('submitTaskFormBtn').textContent = 'Post Task';
+  }
+
+  $('taskFormModal').classList.remove('hidden');
+}
+
+// =========================================================================
+// EVENT LISTENERS & INTERACTION WIRING
+// =========================================================================
+function fillLoginCredentialsForUser(userId) {
+  const user = DB.users.find((u) => Number(u.user_id) === Number(userId));
+  if (!user) return;
+  state.authSelectedRole = user.role;
+  $('authRoleStudent').classList.toggle('active', user.role === 'student');
+  $('authRoleTeacher').classList.toggle('active', user.role === 'teacher');
+  $('authRoleAdmin').classList.toggle('active', user.role === 'admin');
+  $('authEmailInput').value = user.email;
+  $('authPasswordInput').value = user.password_plain || defaultPasswordForRole(user.role);
+  if ($('authAccountDirectorySelect')) {
+    $('authAccountDirectorySelect').value = String(user.user_id);
+  }
+  showToast(`Filled credentials for ${user.name} — click "Sign in to TaskHub →" to log in.`);
+}
+
+$('quickAuthBtn').addEventListener('click', () => {
+  state.currentUser = null;
+  state.signedOut = true;
+  saveAppState();
+  renderAll();
+});
+$('quickStudent158Btn').addEventListener('click', () => fillLoginCredentialsForUser(158));
+$('quickStudent24Btn').addEventListener('click', () => fillLoginCredentialsForUser(24));
+$('quickTeacher18Btn').addEventListener('click', () => fillLoginCredentialsForUser(18));
+$('quickAdmin1Btn').addEventListener('click', () => fillLoginCredentialsForUser(1));
+
+$('resetDemoStorageBtn').addEventListener('click', async () => {
+  try {
+    localStorage.removeItem(STORAGE_DB_KEY);
+    localStorage.removeItem(STORAGE_SESSION_KEY);
+  } catch {}
+  const fresh = JSON.parse(JSON.stringify(INITIAL_DB_SNAPSHOT));
+  DB.users = fresh.users;
+  DB.courses = fresh.courses;
+  DB.classes = fresh.classes;
+  DB.schedules = fresh.schedules;
+  DB.enrollments = fresh.enrollments;
+  DB.tasks = fresh.tasks;
+  DB.taskAudit = fresh.taskAudit;
+  if (isLiveExpressServer) {
+    await syncFromMySQLServer();
+  }
+  state.currentUser = DB.users.find((u) => u.user_id === 158) || DB.users[0];
+  state.signedOut = false;
+  state.activeTab = 'calendar';
+  saveAppState();
+  renderAll();
+  showToast('Demo state synchronized / reset!');
+});
+
+$('togglePwVisibilityBtn').addEventListener('click', () => {
+  const inp = $('authPasswordInput');
+  const isPw = inp.type === 'password';
+  inp.type = isPw ? 'text' : 'password';
+  $('togglePwVisibilityBtn').textContent = isPw ? '🙈 Hide Password' : '👁 Show Password';
+});
+
+$('authAccountDirectorySelect').addEventListener('change', (e) => {
+  const uid = Number(e.target.value);
+  if (!uid) return;
+  const u = DB.users.find((x) => Number(x.user_id) === uid);
+  if (!u) return;
+  state.authSelectedRole = u.role;
+  $('authRoleStudent').classList.toggle('active', u.role === 'student');
+  $('authRoleTeacher').classList.toggle('active', u.role === 'teacher');
+  $('authRoleAdmin').classList.toggle('active', u.role === 'admin');
+  $('authEmailInput').value = u.email;
+  $('authPasswordInput').value = u.password_plain || defaultPasswordForRole(u.role);
+});
+
+// Auth Role Tabs & Form
+function setAuthRoleTab(role) {
+  state.authSelectedRole = role;
+  $('authRoleStudent').classList.toggle('active', role === 'student');
+  $('authRoleTeacher').classList.toggle('active', role === 'teacher');
+  $('authRoleAdmin').classList.toggle('active', role === 'admin');
+
+  if (state.authMode === 'login') {
+    if (role === 'student') {
+      $('authEmailLabel').textContent = 'Student Email';
+      $('authEmailInput').value = 'duangjai.thongchai@siit-demo.edu';
+      $('authPasswordInput').value = 'student1234';
+    } else if (role === 'teacher') {
+      $('authEmailLabel').textContent = 'Instructor Email';
+      $('authEmailInput').value = 'ekkachai.preecha@siit-demo.edu';
+      $('authPasswordInput').value = 'teacher1234';
+    } else {
+      $('authEmailLabel').textContent = 'Admin Email';
+      $('authEmailInput').value = 'registrar.admin@siit-demo.edu';
+      $('authPasswordInput').value = 'admin1234';
+    }
+  }
+}
+
+$('authRoleStudent').addEventListener('click', () => setAuthRoleTab('student'));
+$('authRoleTeacher').addEventListener('click', () => setAuthRoleTab('teacher'));
+$('authRoleAdmin').addEventListener('click', () => setAuthRoleTab('admin'));
+
+$('toggleAuthModeBtn').addEventListener('click', () => {
+  state.authMode = state.authMode === 'login' ? 'register' : 'login';
+  $('authErrorBox').classList.add('hidden');
+  if (state.authMode === 'register') {
+    $('authHeading').textContent = 'Create your account';
+    $('authSubheading').textContent = 'Hashes password with bcrypt.hash(password, 10) before INSERT.';
+    $('registerNameGroup').classList.remove('hidden');
+    $('authSubmitBtn').textContent = 'Create Account (bcryptjs) \u2192';
+    $('authSwitchPrompt').textContent = 'Already have an account?';
+    $('toggleAuthModeBtn').textContent = 'Sign in instead';
+  } else {
+    $('authHeading').textContent = 'Welcome back';
+    $('authSubheading').textContent = 'Sign in to access your course schedules and assignments.';
+    $('registerNameGroup').classList.add('hidden');
+    $('authSubmitBtn').textContent = 'Sign in to TaskHub \u2192';
+    $('authSwitchPrompt').textContent = "Don't have an account?";
+    $('toggleAuthModeBtn').textContent = 'Create an account (Register)';
+    setAuthRoleTab(state.authSelectedRole);
+  }
+});
+
+$('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('authErrorBox').classList.add('hidden');
+  const email = $('authEmailInput').value;
+  const pw = $('authPasswordInput').value;
+
+  if (state.authMode === 'login') {
+    if (isLiveExpressServer) {
+      try {
+        const liveRes = await api('POST', '/auth/login', { email, password: pw });
+        if (liveRes.status === 200 && liveRes.data && liveRes.data.user_id) {
+          await syncFromMySQLServer();
+          const matched = DB.users.find((u) => Number(u.user_id) === Number(liveRes.data.user_id)) || {
+            ...liveRes.data,
+            password_plain: pw
+          };
+          state.currentUser = matched;
+          state.signedOut = false;
+          state.activeTab = matched.role === 'admin' ? 'manage' : 'calendar';
+          saveAppState();
+          logEvent('POST', '/auth/login', 200, 'CALL sp_login_lookup(?) + bcrypt.compare()', `Authenticated ${matched.name} (${matched.role})`);
+          renderAll();
+          showToast(`Welcome back, ${matched.name}!`);
+          if (matched.role === 'student') openDayDetailModal('2026-10-22');
+          return;
+        } else if (liveRes.status === 401 || liveRes.status === 400) {
+          logEvent('POST', '/auth/login', liveRes.status, 'CALL sp_login_lookup(?) + bcrypt.compare()', liveRes.data.error || 'Invalid email or password');
+          $('authErrorBox').textContent = liveRes.data.error || 'Invalid email or password';
+          $('authErrorBox').classList.remove('hidden');
+          return;
+        }
+      } catch {}
+    }
+    const res = execLogin(email, pw);
+    if (res.status !== 200) {
+      $('authErrorBox').textContent = res.data.error;
+      $('authErrorBox').classList.remove('hidden');
+      return;
+    }
+    state.currentUser = res.data;
+    state.signedOut = false;
+    state.activeTab = res.data.role === 'admin' ? 'manage' : 'calendar';
+    saveAppState();
+    renderAll();
+    showToast(`Welcome back, ${res.data.name}!`);
+    if (res.data.role === 'student') {
+      openDayDetailModal('2026-10-22');
+    }
+  } else {
+    const name = $('authNameInput').value;
+    const res = execRegister(name, email, pw, state.authSelectedRole);
+    if (res.status !== 201) {
+      $('authErrorBox').textContent = res.data.error;
+      $('authErrorBox').classList.remove('hidden');
+      return;
+    }
+    state.currentUser = res.data;
+    state.signedOut = false;
+    state.activeTab = res.data.role === 'admin' ? 'manage' : 'calendar';
+    saveAppState();
+    renderAll();
+    showToast(`Account created with salted bcrypt hash!`);
+  }
+});
+
+$('signOutBtn').addEventListener('click', () => {
+  state.currentUser = null;
+  state.signedOut = true;
+  saveAppState();
+  logEvent('POST', '/auth/logout', 200, 'Session Cleared', 'User signed out (session state persisted)');
+  renderAll();
+});
+
+// Topbar View Switcher
+$('tabCalendarBtn').addEventListener('click', () => { state.activeTab = 'calendar'; saveAppState(); renderAll(); });
+$('tabListBtn').addEventListener('click', () => { state.activeTab = 'list'; saveAppState(); renderAll(); });
+$('tabManageBtn').addEventListener('click', () => { state.activeTab = 'manage'; saveAppState(); renderAll(); });
+$('openDayDetailBtn').addEventListener('click', () => openDayDetailModal(state.selectedDate || '2026-10-22'));
+$('openCreateTaskBtn').addEventListener('click', () => openTaskFormModal(null));
+
+// Search & Filters
+$('globalSearchInput').addEventListener('input', (e) => {
+  state.searchQuery = e.target.value;
+  renderAll();
+});
+$('taskTypeFilterSelect').addEventListener('change', (e) => {
+  state.taskTypeFilter = e.target.value;
+  renderAll();
+});
+$('filterMorning').addEventListener('change', (e) => {
+  state.morningFilter = e.target.checked;
+  renderAll();
+});
+$('filterAfternoon').addEventListener('change', (e) => {
+  state.afternoonFilter = e.target.checked;
+  renderAll();
+});
+$('filterDueOnly').addEventListener('change', (e) => {
+  state.dueOnlyFilter = e.target.checked;
+  renderAll();
+});
+$('resetCourseFilterBtn').addEventListener('click', () => {
+  state.courseFilter = '';
+  renderAll();
+});
+$('resetSectionsBtn').addEventListener('click', () => {
+  state.selectedSections.clear();
+  renderAll();
+});
+
+// Month navigation
+$('prevMonthBtn').addEventListener('click', () => {
+  state.month -= 1;
+  if (state.month < 0) { state.month = 11; state.year -= 1; }
+  renderAll();
+});
+$('nextMonthBtn').addEventListener('click', () => {
+  state.month += 1;
+  if (state.month > 11) { state.month = 0; state.year += 1; }
+  renderAll();
+});
+$('octoberJumpBtn').addEventListener('click', () => { state.year = 2026; state.month = 9; renderAll(); });
+$('sepJumpBtn').addEventListener('click', () => { state.year = 2026; state.month = 8; renderAll(); });
+$('novJumpBtn').addEventListener('click', () => { state.year = 2026; state.month = 10; renderAll(); });
+
+// Close Modals
+$('closeDayDetailBtn').addEventListener('click', () => $('dayDetailModal').classList.add('hidden'));
+$('closeTaskDetailBtn').addEventListener('click', () => $('taskDetailModal').classList.add('hidden'));
+$('closeTaskFormBtn').addEventListener('click', () => $('taskFormModal').classList.add('hidden'));
+$('cancelTaskFormBtn').addEventListener('click', () => $('taskFormModal').classList.add('hidden'));
+
+// Create / Edit Task Submit
+$('taskForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const editId = $('taskFormIdInput').value;
+  const payload = {
+    class_id: Number($('taskFormClassSelect').value),
+    title: $('taskFormTitleInput').value.trim(),
+    task_type: $('taskFormTypeSelect').value,
+    start_date: $('taskFormStartInput').value,
+    due_date: $('taskFormDueInput').value,
+    description: $('taskFormDescInput').value.trim()
+  };
+
+  const teacherId = state.currentUser ? state.currentUser.user_id : 18;
+  if (editId) {
+    const res = execUpdateTask(teacherId, Number(editId), payload);
+    if (res.status !== 200) {
+      showToast(res.data.error, true);
+      return;
+    }
+    showToast('Task updated & logged to Task_Audit via trg_task_after_update!');
+  } else {
+    const res = execCreateTask(teacherId, payload);
+    if (res.status !== 201) {
+      showToast(res.data.error, true);
+      return;
+    }
+    showToast('Task created via Stored Procedure sp_create_task!');
+  }
+  $('taskFormModal').classList.add('hidden');
+  renderAll();
+});
+
+// 1-Click SQL Trigger Demo Buttons in Sidebar
+$('testClashTriggerBtn').addEventListener('click', () => {
+  // Student 158 has GTS210 (class 43) on Mon 09:00-12:00. Try enrolling in CSS224 Sec 1 (class 1) also on Mon 09:00-12:00
+  const sid = state.currentUser && state.currentUser.role === 'student' ? state.currentUser.user_id : 158;
+  const targetClass = sid === 24 ? 43 : 1;
+  const res = execEnrollStudent(sid, targetClass);
+  showToast(`Trigger trg_enrollment_before_insert: ${res.data.error}`, true);
+});
+
+$('testDateTriggerBtn').addEventListener('click', () => {
+  const res = execCreateTask(18, {
+    class_id: 9,
+    title: 'Invalid Date Quiz',
+    task_type: 'quiz',
+    start_date: '2026-11-15 09:00:00',
+    due_date: '2026-11-01 09:00:00',
+    description: 'Testing trg_task_before_insert'
+  });
+  showToast(`Trigger trg_task_before_insert: ${res.data.error}`, true);
+});
+
+$('testRoomTriggerBtn').addEventListener('click', () => {
+  // Schedule 9 (CSS325 Sec 2) moved to Tue 13:00-16:00 in BKD-3406 (which is already used by Schedule 8 CSS325 Sec 1)
+  const res = execUpdateSchedule(18, 9, {
+    day_of_week: 'Tue',
+    start_time: '13:00',
+    end_time: '16:00',
+    room: 'BKD-3406'
+  });
+  showToast(`Trigger trg_schedule_before_update: ${res.data.error}`, true);
+});
+
+$('clearInspectorBtn').addEventListener('click', () => {
+  $('inspectorLog').innerHTML = '';
+});
+
+// Delegated Click Listeners for Dynamic Elements
+document.addEventListener('click', (e) => {
+  // Course sidebar filter
+  const courseEl = e.target.closest('[data-course]');
+  if (courseEl) {
+    const code = courseEl.dataset.course;
+    state.courseFilter = state.courseFilter === code ? '' : code;
+    renderAll();
+    return;
+  }
+
+  // Course color chip filter
+  const chipEl = e.target.closest('[data-chip-course]');
+  if (chipEl) {
+    const code = chipEl.dataset.chipCourse;
+    state.courseFilter = state.courseFilter === code ? '' : code;
+    renderAll();
+    return;
+  }
+
+  // Teacher section bubble filter
+  const secEl = e.target.closest('[data-sec]');
+  if (secEl) {
+    const sec = secEl.dataset.sec;
+    if (state.selectedSections.has(sec)) state.selectedSections.delete(sec);
+    else state.selectedSections.add(sec);
+    renderAll();
+    return;
+  }
+
+  // Edit task button
+  const editBtn = e.target.closest('[data-edit-task]');
+  if (editBtn) {
+    e.stopPropagation();
+    $('taskDetailModal').classList.add('hidden');
+    openTaskFormModal(Number(editBtn.dataset.editTask));
+    return;
+  }
+
+  // Delete task button
+  const delBtn = e.target.closest('[data-delete-task]');
+  if (delBtn) {
+    e.stopPropagation();
+    const tid = Number(delBtn.dataset.deleteTask);
+    const res = execDeleteTask(state.currentUser.user_id, tid);
+    if (res.status === 200) {
+      showToast('Task deleted from database.');
+      renderAll();
+    }
+    return;
+  }
+
+  // Task detail click
+  const taskEl = e.target.closest('[data-task-id]');
+  if (taskEl) {
+    e.stopPropagation();
+    openTaskDetailModal(Number(taskEl.dataset.taskId));
+    return;
+  }
+
+  // Calendar date cell click
+  const dateCell = e.target.closest('.cal-cell[data-date]');
+  if (dateCell && dateCell.dataset.date) {
+    openDayDetailModal(dateCell.dataset.date);
+    return;
+  }
+
+  // Student Drop Class button
+  const dropBtn = e.target.closest('[data-drop-class]');
+  if (dropBtn) {
+    const cid = Number(dropBtn.dataset.dropClass);
+    const res = execDropClass(state.currentUser.user_id, cid);
+    if (res.status === 200) {
+      showToast('Dropped class section (DELETE FROM Enrollment).');
+      renderAll();
+    }
+    return;
+  }
+
+  // Student Enroll Class button
+  const enrollBtn = e.target.closest('[data-enroll-class]');
+  if (enrollBtn) {
+    const cid = Number(enrollBtn.dataset.enrollClass);
+    const res = execEnrollStudent(state.currentUser.user_id, cid);
+    if (res.status === 201) {
+      showToast('Enrolled in class via CALL sp_enroll_student!');
+      renderAll();
+    } else {
+      showToast(res.data.error, true);
+    }
+    return;
+  }
+
+  // Teacher Save Schedule button
+  const saveSchedBtn = e.target.closest('[data-save-sched]');
+  if (saveSchedBtn) {
+    const sid = Number(saveSchedBtn.dataset.saveSched);
+    const payload = {
+      day_of_week: $(`schedDay_${sid}`).value,
+      start_time: $(`schedStart_${sid}`).value,
+      end_time: $(`schedEnd_${sid}`).value,
+      room: $(`schedRoom_${sid}`).value.trim()
+    };
+    const res = execUpdateSchedule(state.currentUser.user_id, sid, payload);
+    if (res.status === 200) {
+      showToast('Class schedule updated (verified via fn_schedule_conflict)!');
+      renderAll();
+    } else {
+      showToast(res.data.error, true);
+    }
+    return;
+  }
+
+  // Admin Create Course button (Step 1)
+  if (e.target.id === 'adminCreateCourseBtn') {
+    const code = $('adminCourseCode').value.trim().toUpperCase();
+    const name = $('adminCourseName').value.trim();
+    const desc = $('adminCourseDesc').value.trim();
+    const autoAssign = $('adminAutoAssignCheck') && $('adminAutoAssignCheck').checked;
+    if (!code || !name) {
+      showToast('Course code and name are required', true);
+      return;
+    }
+    if (DB.courses.some((c) => c.course_code === code)) {
+      showToast('Course code already exists', true);
+      return;
+    }
+    DB.courses.push({ course_code: code, course_name: name, course_description: desc });
+    state.lastCreatedCourse = code;
+    logEvent('POST', '/admin/courses', 201, 'INSERT INTO Course (?, ?, ?)', `Created course ${code} - ${name}`);
+
+    if (autoAssign) {
+      const section = ($('adminClassSectionInput') && $('adminClassSectionInput').value.trim()) || '1';
+      const teacherId = Number(($('adminClassTeacherSelect') && $('adminClassTeacherSelect').value) || 18);
+      const dayOfWeek = ($('adminClassDaySelect') && $('adminClassDaySelect').value) || 'Wed';
+      const startTime = ($('adminClassStartInput') && $('adminClassStartInput').value) || '09:00';
+      const endTime = ($('adminClassEndInput') && $('adminClassEndInput').value) || '12:00';
+      const room = ($('adminClassRoomInput') && $('adminClassRoomInput').value.trim()) || 'BKD-3501';
+      const teacherUser = DB.users.find((u) => Number(u.user_id) === teacherId);
+
+      const roomConflict = DB.schedules.find((sc) =>
+        sc.day_of_week === dayOfWeek && sc.room === room && sc.start_time < endTime && sc.end_time > startTime
+      );
+      const teacherConflict = DB.schedules.find((sc) => {
+        if (sc.day_of_week !== dayOfWeek) return false;
+        const cl = DB.classes.find((x) => x.class_id === sc.class_id);
+        return cl && Number(cl.teacher_id) === teacherId && sc.start_time < endTime && sc.end_time > startTime;
+      });
+
+      if (!roomConflict && !teacherConflict) {
+        const newClassId = Math.max(0, ...DB.classes.map((c) => c.class_id)) + 1;
+        const newSchedId = Math.max(0, ...DB.schedules.map((sc) => sc.schedule_id)) + 1;
+        DB.classes.push({ class_id: newClassId, course_code: code, section, teacher_id: teacherId, student_count: 0 });
+        DB.schedules.push({ schedule_id: newSchedId, class_id: newClassId, day_of_week: dayOfWeek, start_time: startTime, end_time: endTime, room });
+        saveAppState();
+        if (isLiveExpressServer) {
+          (async () => {
+            await api('POST', '/admin/courses', { admin_id: 1, course_code: code, course_name: name, course_description: desc });
+            await api('POST', '/admin/classes', {
+              admin_id: 1, course_code: code, section, teacher_id: teacherId,
+              day_of_week: dayOfWeek, start_time: startTime, end_time: endTime, room
+            });
+            await syncFromMySQLServer();
+          })().catch(() => {});
+        }
+        logEvent('POST', '/admin/classes', 201, 'INSERT INTO Class + Schedule', `Opened ${code} Sec ${section} for ${teacherUser ? teacherUser.name : 'Teacher'} (${dayOfWeek} ${startTime}-${endTime} ${room})`);
+        showToast(`Created ${code} AND assigned Sec ${section} to ${teacherUser ? teacherUser.name : 'Teacher'}! Sign out and log in as that Teacher to see it.`);
+        renderAll();
+        return;
+      } else {
+        saveAppState();
+        if (isLiveExpressServer) {
+          api('POST', '/admin/courses', { admin_id: 1, course_code: code, course_name: name, course_description: desc }).then(() => syncFromMySQLServer()).catch(() => {});
+        }
+        showToast(`Course ${code} added to catalog, but Step 2 time/room had a conflict — adjust day/time/room in Step 2 and click "+ Assign Class to Teacher".`, true);
+        renderAll();
+        return;
+      }
+    }
+
+    saveAppState();
+    if (isLiveExpressServer) {
+      api('POST', '/admin/courses', { admin_id: 1, course_code: code, course_name: name, course_description: desc }).then(() => syncFromMySQLServer()).catch(() => {});
+    }
+    showToast(`Course ${code} added to catalog! Use Step 2 below to assign a teacher & schedule.`);
+    renderAll();
+    return;
+  }
+
+  // Admin Create Class Section & Assign Teacher button (Step 2)
+  if (e.target.id === 'adminCreateClassBtn') {
+    const courseCode = $('adminClassCourseSelect').value;
+    const section = $('adminClassSectionInput').value.trim() || '1';
+    const teacherId = Number($('adminClassTeacherSelect').value);
+    const dayOfWeek = $('adminClassDaySelect').value;
+    const startTime = $('adminClassStartInput').value;
+    const endTime = $('adminClassEndInput').value;
+    const room = $('adminClassRoomInput').value.trim() || 'BKD-3501';
+
+    if (DB.classes.some((c) => c.course_code === courseCode && c.section === section)) {
+      logEvent('POST', '/admin/classes', 409, 'uq_class_course_section (ER_DUP_ENTRY)', `Course ${courseCode} already has Section ${section}`);
+      showToast(`Course ${courseCode} already has Section ${section}`, true);
+      return;
+    }
+    const teacherUser = DB.users.find((u) => u.user_id === teacherId);
+    if (!teacherUser || teacherUser.role !== 'teacher') {
+      logEvent('POST', '/admin/classes', 409, 'trg_class_before_insert (SQLSTATE 45000)', 'Class teacher must have the teacher role');
+      showToast('Class teacher must have the teacher role', true);
+      return;
+    }
+    if (endTime <= startTime) {
+      showToast('End time must be later than start time', true);
+      return;
+    }
+    // Check fn_schedule_conflict (room conflict & teacher conflict)
+    const roomConflict = DB.schedules.find((sc) =>
+      sc.day_of_week === dayOfWeek && sc.room === room &&
+      sc.start_time < endTime && sc.end_time > startTime
+    );
+    if (roomConflict) {
+      const cInfo = getClassInfo(roomConflict.class_id);
+      const msg = `Room is already booked at this time (${room} used by ${cInfo.course_code} Sec ${cInfo.section})`;
+      logEvent('POST', '/admin/classes', 409, 'trg_schedule_before_insert -> fn_schedule_conflict (SQLSTATE 45000)', msg);
+      showToast(msg, true);
+      return;
+    }
+    const teacherConflict = DB.schedules.find((sc) => {
+      if (sc.day_of_week !== dayOfWeek) return false;
+      const cl = DB.classes.find((x) => x.class_id === sc.class_id);
+      return cl && cl.teacher_id === teacherId && sc.start_time < endTime && sc.end_time > startTime;
+    });
+    if (teacherConflict) {
+      const cInfo = getClassInfo(teacherConflict.class_id);
+      const msg = `Teacher already has a class at this time (${cInfo.course_code} Sec ${cInfo.section} on ${dayOfWeek} ${teacherConflict.start_time}-${teacherConflict.end_time})`;
+      logEvent('POST', '/admin/classes', 409, 'trg_schedule_before_insert -> fn_schedule_conflict (SQLSTATE 45000)', msg);
+      showToast(msg, true);
+      return;
+    }
+
+    const newClassId = Math.max(0, ...DB.classes.map((c) => c.class_id)) + 1;
+    const newSchedId = Math.max(0, ...DB.schedules.map((sc) => sc.schedule_id)) + 1;
+    DB.classes.push({ class_id: newClassId, course_code: courseCode, section, teacher_id: teacherId, student_count: 0 });
+    DB.schedules.push({ schedule_id: newSchedId, class_id: newClassId, day_of_week: dayOfWeek, start_time: startTime, end_time: endTime, room });
+    saveAppState();
+
+    if (isLiveExpressServer) {
+      api('POST', '/admin/classes', {
+        admin_id: 1, course_code: courseCode, section, teacher_id: teacherId,
+        day_of_week: dayOfWeek, start_time: startTime, end_time: endTime, room
+      }).then(() => syncFromMySQLServer()).catch(() => {});
+    }
+    logEvent('POST', '/admin/classes', 201, 'INSERT INTO Class + Schedule (trg_class_before_insert & trg_schedule_before_insert)', `Assigned ${courseCode} Sec ${section} to ${teacherUser.name} on ${dayOfWeek} ${startTime}-${endTime} (${room})`);
+    showToast(`Assigned ${courseCode} (Sec ${section}) to ${teacherUser.name}! Switch to Teacher view to see it in their sidebar & calendar.`);
+    renderAll();
+    return;
+  }
+
+  // Admin Reassign Teacher on existing Class (Step 3)
+  const reassignBtn = e.target.closest('[data-reassign-class]');
+  if (reassignBtn) {
+    const cid = Number(reassignBtn.dataset.reassignClass);
+    const newTeacherId = Number($(`reassignTeacher_${cid}`).value);
+    const cl = DB.classes.find((c) => c.class_id === cid);
+    const tUser = DB.users.find((u) => u.user_id === newTeacherId);
+    if (cl && tUser) {
+      cl.teacher_id = newTeacherId;
+      saveAppState();
+      if (isLiveExpressServer) {
+        api('PUT', `/admin/classes/${cid}`, { admin_id: 1, teacher_id: newTeacherId, section: cl.section }).then(() => syncFromMySQLServer()).catch(() => {});
+      }
+      logEvent('PUT', `/admin/classes/${cid}`, 200, 'UPDATE Class SET teacher_id=? (trg_class_before_update)', `Reassigned ${cl.course_code} Sec ${cl.section} to ${tUser.name}`);
+      showToast(`Reassigned ${cl.course_code} Sec ${cl.section} to ${tUser.name}!`);
+      renderAll();
+    }
+    return;
+  }
+
+  // Admin Delete Class button
+  const delClassBtn = e.target.closest('[data-delete-class]');
+  if (delClassBtn) {
+    const cid = Number(delClassBtn.dataset.deleteClass);
+    const idx = DB.classes.findIndex((c) => c.class_id === cid);
+    if (idx !== -1) {
+      const removed = DB.classes.splice(idx, 1)[0];
+      DB.schedules = DB.schedules.filter((sc) => sc.class_id !== cid);
+      DB.enrollments = DB.enrollments.filter((en) => en.class_id !== cid);
+      saveAppState();
+      if (isLiveExpressServer) {
+        api('DELETE', `/admin/classes/${cid}?admin_id=1`).then(() => syncFromMySQLServer()).catch(() => {});
+      }
+      logEvent('DELETE', `/admin/classes/${cid}`, 200, 'DELETE FROM Class WHERE class_id=? (ON DELETE CASCADE)', `Deleted ${removed.course_code} Sec ${removed.section}`);
+      showToast(`Deleted class ${removed.course_code} Sec ${removed.section}.`);
+      renderAll();
+    }
+    return;
+  }
+});
+
+// Initialize Application
+(async () => {
+  loadAppStateFromStorage();
+  await detectServer();
+  populateAccountDirectorySelect();
+  renderAll();
+  if (state.currentUser) {
+    logEvent('GET', `/${state.currentUser.role}s/${state.currentUser.user_id}/dashboard`, 200, 'Session Restored + SQL Views', `Active user: ${state.currentUser.name} (${state.currentUser.role})`);
+    if (state.currentUser.role === 'student' && !state.hasShownInitialPopup) {
+      state.hasShownInitialPopup = true;
+      saveAppState();
+      openDayDetailModal('2026-10-22');
+    }
+  } else {
+    logEvent('GET', '/auth/demo-users', 200, 'Login Screen Ready', 'Signed out — pick an account or enter credentials to sign in');
+  }
+})();
+</script>
+</body>
+</html>

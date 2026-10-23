@@ -2634,10 +2634,10 @@ INSERT INTO Task (class_id, created_by, title, description, task_type, start_dat
 -- LIMIT 10;
 
 -- 9. How many different class section happen on each day
-SELECT day_of_week, COUNT(*) AS classes
-FROM vw_room_schedule
-GROUP BY day_of_week
-ORDER BY day_of_week;
+-- SELECT day_of_week, COUNT(*) AS classes
+-- FROM vw_room_schedule
+-- GROUP BY day_of_week
+-- ORDER BY day_of_week;
 
 -- 10. Task change log: edit a task (this fires the audit trigger), then read the log
 -- UPDATE Task SET due_date = due_date + INTERVAL 1 DAY WHERE task_id = 42;
