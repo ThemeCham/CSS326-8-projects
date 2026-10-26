@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskHub — Admin Overview</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header id="navbar">
+    <div class="nav-brand"><h2>TaskHub | Admin Console</h2></div>
+    <div class="nav-user">
+      <span id="user-display-name"></span>
+      <button onclick="logout()" class="btn btn-logout">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Unified Entity Search (Student, Teacher, Class) -->
+    <div class="section-card search-card">
+      <h3>System Search</h3>
+      <div class="search-bar">
+        <select id="admin-search-type">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+          <option value="class">Class</option>
+        </select>
+        <input type="text" id="admin-search-query" placeholder="Search by name, ID, or course code...">
+        <button onclick="executeAdminSearch()" class="btn btn-primary">Search</button>
+      </div>
+      <div id="admin-search-results" class="search-results-container"></div>
+    </div>
+
+    <!-- Weekly Class Schedule Timeline -->
+    <div class="section-card">
+      <h3>Weekly Ongoing Classes</h3>
+      <div id="admin-weekly-schedule" class="weekly-schedule-container"></div>
+    </div>
+
+  </main>
+
+  <!-- Inspection View Modal (For clicking Teacher/Student search results) -->
+  <div id="modal-inspect" class="modal hidden">
+    <div class="modal-content large-modal">
+      <span class="close-btn" onclick="closeModal('modal-inspect')">&times;</span>
+      <h4 id="modal-inspect-title">Entity Details</h4>
+      <div id="modal-inspect-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="js/admin.js"></script>
+</body>
+</html>

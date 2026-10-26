@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>"I don't know honestly" The Calendar Website</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Compact Dark Navbar Header -->
+  <header id="navbar" class="navbar-compact">
+    <div class="nav-brand">
+      <h1 class="brand-title">
+        <span class="brand-main">"I don't know honestly"</span>
+        <span class="brand-sub">The Calendar Website</span>
+      </h1>
+    </div>
+    <div class="nav-user">
+      <span id="user-display-name">Loading...</span>
+      <button onclick="logout()" class="btn btn-logout btn-sm">Logout</button>
+    </div>
+  </header>
+
+  <!-- Main App Layout -->
+  <div class="app-layout">
+
+    <!-- Left Sidebar: Enrolled Courses & Filter Controls -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-header">
+          <span>ENROLLED COURSES</span>
+          <button class="btn-text-sm" onclick="filterByCourse('')">All</button>
+        </div>
+        <div id="enrolled-courses-list" class="courses-list"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-header">
+          <span>FILTERS</span>
+        </div>
+        <div class="filter-checkbox-group">
+          <label class="filter-checkbox">
+            <input type="checkbox" id="filter-morning" checked onchange="applyFiltersAndRender()">
+            <span>Morning Classes (&lt; 12:00)</span>
+          </label>
+          <label class="filter-checkbox">
+            <input type="checkbox" id="filter-afternoon" checked onchange="applyFiltersAndRender()">
+            <span>Afternoon Classes (≥ 12:00)</span>
+          </label>
+          <label class="filter-checkbox">
+            <input type="checkbox" id="filter-tasks-only" onchange="applyFiltersAndRender()">
+            <span>Due Tasks Only (Hide Lectures)</span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Content -->
+    <main class="main-content">
+      
+      <!-- Top Dashboard Controls: View Toggles & Month Selector -->
+      <div class="dashboard-controls-card">
+        <div class="view-toggle-group">
+          <button id="tab-btn-calendar" class="tab-btn active" onclick="switchView('calendar')">Calendar View</button>
+          <button id="tab-btn-tasks" class="tab-btn" onclick="switchView('tasks')">Task List View</button>
+        </div>
+
+        <div class="month-nav-group">
+          <button onclick="changeMonth(-1)" class="btn btn-secondary btn-sm">&lt; Prev</button>
+          <span id="current-month-display" class="month-display-title">October 2026</span>
+          <input type="month" id="student-month-select" value="2026-10" style="display:none;" onchange="loadStudentDashboard()">
+          <button onclick="changeMonth(1)" class="btn btn-secondary btn-sm">Next &gt;</button>
+        </div>
+      </div>
+
+      <!-- 1. CALENDAR VIEW -->
+      <div id="calendar-view-section" class="view-section">
+        <div class="calendar-wrapper">
+          <div class="calendar-header-days">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+          </div>
+          <div id="student-calendar-grid" class="calendar-grid"></div>
+        </div>
+      </div>
+
+      <!-- 2. TASK LIST VIEW -->
+      <div id="tasks-view-section" class="view-section hidden">
+        <div class="section-card">
+          <div class="section-title-bar">
+            <h4>All Assignments & Exams</h4>
+            <div class="type-filter-wrap">
+              <label for="task-type-filter">Type:</label>
+              <select id="task-type-filter" onchange="applyFiltersAndRender()">
+                <option value="">All types</option>
+                <option value="assignment">Assignment</option>
+                <option value="quiz">Quiz</option>
+                <option value="exam">Exam</option>
+                <option value="presentation">Presentation</option>
+              </select>
+            </div>
+          </div>
+          <div id="student-task-list" class="task-list-container"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Day Detail Modal Overlay -->
+  <div id="day-detail-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-sub-label">DAY DETAIL</span>
+          <h3 id="modal-day-title">Tuesday, October 6, 2026</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeDayDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <h5 class="modal-section-title">TODAY'S SCHEDULE</h5>
+        <div id="modal-schedule-list" class="modal-schedule-container"></div>
+
+        <h5 class="modal-section-title">DUE ASSIGNMENTS & EXAMS <span id="modal-task-count-badge" class="pill-badge">0</span></h5>
+        <div id="modal-tasks-list" class="modal-tasks-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal Overlay -->
+  <div id="task-detail-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="task-detail-course-code" class="modal-sub-label">CSS326 · DATABASE PROGRAMMING</span>
+          <h3 id="task-detail-title">Lab Report 1</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeTaskDetailModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="task-modal-badges">
+          <span id="task-detail-type-badge" class="badge-pill yellow-badge">Assignment</span>
+        </div>
+        <p class="instructor-info">Instructor: <strong id="task-detail-instructor">Dr. Smith</strong> <span id="task-detail-email" class="text-muted"></span></p>
+
+        <div class="dates-summary-box">
+          <div>
+            <span class="box-label">ASSIGNED / START DATE</span>
+            <strong id="task-detail-start-date">2026-09-03 09:00:00</strong>
+          </div>
+          <div>
+            <span class="box-label">DUE DATE & DEADLINE</span>
+            <strong id="task-detail-due-date" class="text-danger">2026-09-14 23:59:00</strong>
+          </div>
+        </div>
+
+        <h5 class="modal-section-title">DETAILED INSTRUCTIONS</h5>
+        <div id="task-detail-instructions" class="instructions-box">
+          No detailed instructions provided.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/student.js"></script>
+</body>
+</html>

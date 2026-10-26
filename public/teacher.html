@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskHub — Teacher Portal</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header id="navbar">
+    <div class="nav-brand"><h2>TaskHub | Teacher Portal</h2></div>
+    <div class="nav-user">
+      <span id="user-display-name"></span>
+      <button onclick="logout()" class="btn btn-logout">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="dashboard-header">
+      <h3>Class & Task Management</h3>
+      <button onclick="openCreateTaskModal()" class="btn btn-primary">+ Assign New Task</button>
+    </div>
+
+    <div class="teacher-grid">
+      <!-- Assigned Classes List -->
+      <div class="section-card">
+        <h4>My Assigned Classes</h4>
+        <div id="teacher-classes-list" class="card-list"></div>
+      </div>
+
+      <!-- Created Tasks List -->
+      <div class="section-card">
+        <h4>Assigned Tasks</h4>
+        <div id="teacher-tasks-list" class="card-list"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Assign Task Modal -->
+  <div id="modal-create-task" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('modal-create-task')">&times;</span>
+      <h4>Assign New Task</h4>
+      <form id="create-task-form">
+        <div class="form-group">
+          <label for="task-class-id">Target Class</label>
+          <select id="task-class-id" required></select>
+        </div>
+        <div class="form-group">
+          <label for="task-title">Task Title</label>
+          <input type="text" id="task-title" required placeholder="Homework / Quiz Name">
+        </div>
+        <div class="form-group">
+          <label for="task-desc">Description</label>
+          <textarea id="task-desc" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="task-type">Task Type</label>
+          <select id="task-type">
+            <option value="assignment">Assignment</option>
+            <option value="quiz">Quiz</option>
+            <option value="exam">Exam</option>
+            <option value="project">Project</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="task-start-date">Start Date</label>
+          <input type="datetime-local" id="task-start-date">
+        </div>
+        <div class="form-group">
+          <label for="task-due-date">Due Date</label>
+          <input type="datetime-local" id="task-due-date" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Task</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Roster Modal -->
+  <div id="modal-class-roster" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal('modal-class-roster')">&times;</span>
+      <h4 id="modal-roster-title">Enrolled Roster</h4>
+      <div id="modal-roster-list" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="js/teacher.js"></script>
+</body>
+</html>

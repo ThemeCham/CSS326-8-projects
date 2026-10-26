@@ -1,10 +1,10 @@
 // routes/auth.routes.js
-const router = require('express').Router();
-const c = require('../controllers/auth.controller');
+const express = require('express');
+const router = express.Router();
+const authController = require('../controllers/auth.controller');
 
-router.post('/register', c.register);
-router.post('/login', c.login);
-router.get('/demo-users', c.demoUsers);
-router.get('/sync-state', c.syncState);
+router.post('/login', authController.loginUser);
+router.post('/register', authController.registerUser);
 
 module.exports = router;
+

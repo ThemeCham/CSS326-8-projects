@@ -1,11 +1,12 @@
 // routes/admin.routes.js
-const router = require('express').Router();
-const c = require('../controllers/admin.controller');
+const express = require('express');
+const router = express.Router();
+const adminController = require('../controllers/admin.controller');
 
-router.get('/overview', c.getOverview);
-router.post('/courses', c.createCourse);
-router.post('/classes', c.createClass);
-router.put('/classes/:classId', c.updateClass);
-router.delete('/classes/:classId', c.deleteClass);
+// Weekly ongoing class list
+router.get('/weekly-schedule', adminController.getWeeklySchedule);
+
+// Target search endpoint (student, teacher, class)
+router.get('/search', adminController.searchEntities);
 
 module.exports = router;

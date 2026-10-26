@@ -1,11 +1,12 @@
 // routes/students.routes.js
-const router = require('express').Router();
-const c = require('../controllers/students.controller');
+const express = require('express');
+const router = express.Router();
+const studentController = require('../controllers/student.controller');
 
-router.get('/:id/dashboard', c.getDashboard);
-router.get('/:id/day-detail', c.getDayDetail);
-router.get('/:id/available-classes', c.getAvailableClasses);
-router.post('/:id/enrollments', c.enrollClass);
-router.delete('/:id/enrollments/:classId', c.dropClass);
+// GET /students/:id/dashboard
+router.get('/:id/dashboard', studentController.getStudentDashboard);
+
+// POST /students/:id/tasks/:taskId/toggle-complete
+router.post('/:id/tasks/:taskId/toggle-complete', studentController.toggleTaskCompletion);
 
 module.exports = router;

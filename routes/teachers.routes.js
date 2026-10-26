@@ -1,12 +1,12 @@
 // routes/teachers.routes.js
-const router = require('express').Router();
-const c = require('../controllers/teachers.controller');
+const express = require('express');
+const router = express.Router();
+const teacherController = require('../controllers/teacher.controller');
 
-router.get('/:id/dashboard', c.getDashboard);
-router.get('/:id/classes/:classId/roster', c.getClassRoster);
-router.post('/:id/tasks', c.createTask);
-router.put('/:id/tasks/:taskId', c.updateTask);
-router.delete('/:id/tasks/:taskId', c.deleteTask);
-router.put('/:id/schedules/:scheduleId', c.updateSchedule);
+router.get('/:id/dashboard', teacherController.getTeacherDashboard);
+router.get('/:id/classes/:class_id/roster', teacherController.getClassRoster);
+router.post('/:id/tasks', teacherController.createTask);
+router.put('/:id/tasks/:task_id', teacherController.updateTask);
+router.delete('/:id/tasks/:task_id', teacherController.deleteTask);
 
 module.exports = router;
