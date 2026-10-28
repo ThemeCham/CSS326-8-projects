@@ -210,3 +210,85 @@ input, select, textarea {
   color: #64748b;
   margin: 0.15rem 0 0 0;
 }
+
+
+/* Smooth transition for all buttons */
+.btn {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+/* Primary Button (+ Add New Task, Modify Task, Create Task) */
+.btn-primary { 
+  background-color: var(--primary-color); 
+  color: white; 
+}
+.btn-primary:hover { 
+  background-color: #1d4ed8; 
+}
+
+/* Secondary Button (Cancel, Prev/Next Month) */
+.btn-secondary { 
+  background-color: #64748b; 
+  color: white; 
+}
+.btn-secondary:hover { 
+  background-color: #475569; 
+}
+
+/* Danger Button (Delete Task) */
+.btn-danger { 
+  background-color: var(--danger-color); 
+  color: white; 
+}
+.btn-danger:hover { 
+  background-color: #b91c1c; 
+}
+
+/* Logout Button */
+.btn-logout { 
+  background-color: #fee2e2; 
+  color: #991b1b; 
+}
+.btn-logout:hover { 
+  background-color: #fecaca; 
+  color: #7f1d1d; 
+}
+
+/* Outline Button (Details, View Enrolled Students) */
+.btn-outline-sm {
+  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: #334155;
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.78rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.btn-outline-sm:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+/* Text Button (Sidebar All filter) */
+.btn-text-sm {
+  border: none;
+  background: transparent;
+  color: var(--primary-color);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.75rem;
+  transition: color 0.15s ease;
+}
+.btn-text-sm:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}

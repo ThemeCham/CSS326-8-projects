@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>"I don't know honestly" The Calendar Website — Login</title>
+  <title>I don't know honestly The Calendar Website — Login</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/auth.css">
 </head>
@@ -11,7 +11,7 @@
 
   <main class="auth-container">
     <div class="auth-card">
-      <h2 class="brand-main">"I don't know honestly"</h2>
+      <h2 class="brand-main">I don't know honestly</h2>
       <p class="subtitle">The Calendar Website Portal</p>
 
       <form id="login-form">
@@ -27,6 +27,16 @@
 
         <button type="submit" class="btn btn-primary">Sign In</button>
       </form>
+
+      <!-- Test Switcher Section -->
+      <div class="test-switcher-wrap" style="margin-top: 1.5rem; pt-3; border-top: 1px solid #e2e8f0;">
+        <span class="sub-text" style="display: block; margin-bottom: 0.6rem; font-weight: 600; text-align: center;">Quick Test Switcher</span>
+        <div style="display: flex; gap: 0.5rem; justify-content: center;">
+          <button type="button" class="btn btn-outline-sm" onclick="fillTestCredentials('student')">Student</button>
+          <button type="button" class="btn btn-outline-sm" onclick="fillTestCredentials('instructor')">Instructor</button>
+          <button type="button" class="btn btn-outline-sm" onclick="fillTestCredentials('admin')">Admin</button>
+        </div>
+      </div>
 
       <div id="auth-error" class="error-msg hidden"></div>
     </div>

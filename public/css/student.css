@@ -150,10 +150,10 @@
 }
 
 .month-display-title {
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1.25rem; /* Increased size for prominent month/year display */
+  font-weight: 700;
   color: #0f172a;
-  min-width: 120px;
+  min-width: 170px;
   text-align: center;
 }
 

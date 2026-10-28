@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  document.getElementById('user-display-name').textContent = `Teacher: ${user.name}`;
+  document.getElementById('user-display-name').textContent = `Instructor: ${user.name}`;
   updateMonthDisplay();
   loadTeacherDashboard();
 
@@ -128,10 +128,14 @@ function renderCalendarGrid(schedules, tasks) {
   grid.innerHTML = '';
 
   const [year, month] = currentMonth.split('-').map(Number);
-  const totalDays = new Date(year, month, 0).getDate();
+  const totalDays = new Date(year, month - 1, 0).getDate();
   const firstDayIndex = new Date(year, month - 1, 1).getDay();
 
-  // Empty leading cells
+  // Get current system date string (YYYY-MM-DD)
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+  // Empty leading days
   for (let i = 0; i < firstDayIndex; i++) {
     const empty = document.createElement('div');
     empty.className = 'calendar-day empty-day';
@@ -142,7 +146,9 @@ function renderCalendarGrid(schedules, tasks) {
   for (let day = 1; day <= totalDays; day++) {
     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const cell = document.createElement('div');
-    cell.className = 'calendar-day';
+    
+    // Highlight current date cell matching student portal styling
+    cell.className = `calendar-day ${dateStr === todayStr ? 'today-cell' : ''}`;
 
     const dayNum = document.createElement('span');
     dayNum.className = 'day-number';
@@ -169,7 +175,7 @@ function renderCalendarGrid(schedules, tasks) {
       cell.appendChild(badge);
     });
 
-    // Render assignments matching due date with medium pastel badge
+    // Render assignments matching due date
     tasks.filter(t => t.due_date && t.due_date.startsWith(dateStr)).forEach(t => {
       const colorNum = courseColorMap[t.course_code] || 3;
       const taskTitle = t.task_title || t.title || 'Task';
@@ -183,6 +189,7 @@ function renderCalendarGrid(schedules, tasks) {
     grid.appendChild(cell);
   }
 }
+
 function renderTaskList(tasks) {
   const container = document.getElementById('teacher-task-list');
   container.innerHTML = '';

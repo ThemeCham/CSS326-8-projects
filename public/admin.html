@@ -3,53 +3,139 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TaskHub — Admin Overview</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <title>I don't know honestly — Admin Console</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 
-  <header id="navbar">
-    <div class="nav-brand"><h2>TaskHub | Admin Console</h2></div>
+  <!-- Top Navigation Header -->
+  <header id="navbar" class="navbar-compact">
+    <div class="nav-brand">
+      <h1 class="brand-title">
+        <span class="brand-main">I don't know honestly</span>
+        <span class="brand-sub">Admin Console</span>
+      </h1>
+    </div>
     <div class="nav-user">
-      <span id="user-display-name"></span>
-      <button onclick="logout()" class="btn btn-logout">Logout</button>
+      <span id="user-display-name">Loading...</span>
+      <button onclick="logout()" class="btn btn-logout btn-sm">Logout</button>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- Unified Entity Search (Student, Teacher, Class) -->
-    <div class="section-card search-card">
-      <h3>System Search</h3>
-      <div class="search-bar">
-        <select id="admin-search-type">
-          <option value="student">Student</option>
-          <option value="teacher">Teacher</option>
-          <option value="class">Class</option>
-        </select>
-        <input type="text" id="admin-search-query" placeholder="Search by name, ID, or course code...">
-        <button onclick="executeAdminSearch()" class="btn btn-primary">Search</button>
-      </div>
-      <div id="admin-search-results" class="search-results-container"></div>
+    <!-- VIEW 1: MAIN ADMIN DASHBOARD -->
+    <div id="admin-main-view">
+      <!-- Search Bar -->
+      <section class="section-card search-card">
+        <h3>System Search</h3>
+        <div class="search-bar">
+          <select id="admin-search-type">
+            <option value="all">All Entities</option>
+            <option value="student">Student</option>
+            <option value="instructor">Instructor</option>
+            <option value="class">Class</option>
+          </select>
+          <input type="text" id="admin-search-query" placeholder="Search by name, email, or course code...">
+          <button onclick="executeAdminSearch()" class="btn btn-primary">Search</button>
+        </div>
+        <div id="admin-search-results" class="search-results-container hidden"></div>
+      </section>
+
+      <!-- Weekly Schedule Grid -->
+      <section class="section-card">
+        <h3>Weekly Ongoing Classes</h3>
+        <div id="admin-weekly-schedule" class="days-container"></div>
+      </section>
     </div>
 
-    <!-- Weekly Class Schedule Timeline -->
-    <div class="section-card">
-      <h3>Weekly Ongoing Classes</h3>
-      <div id="admin-weekly-schedule" class="weekly-schedule-container"></div>
+    <!-- VIEW 2: READ-ONLY INSTRUCTOR VIEW -->
+    <div id="admin-instructor-view" class="hidden">
+      <div class="view-header">
+        <button onclick="showMainDashboard()" class="btn btn-outline-sm">&lt; Back to Admin Home</button>
+        <h2 id="inst-view-name">Instructor View (Read-Only)</h2>
+        <p id="inst-view-email" class="sub-text"></p>
+      </div>
+
+      <div class="section-card">
+        <h3>Weekly Teaching Schedule</h3>
+        <div id="inst-weekly-schedule" class="days-container"></div>
+      </div>
+
+      <div class="admin-grid-two">
+        <div class="section-card">
+          <h4>Assigned Classes</h4>
+          <div id="inst-classes-list" class="card-list"></div>
+        </div>
+        <div class="section-card">
+          <h4>Created Tasks</h4>
+          <div id="inst-tasks-list" class="card-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: ADMIN STUDENT VIEW -->
+    <div id="admin-student-view" class="hidden">
+      <div class="view-header">
+        <button onclick="showMainDashboard()" class="btn btn-outline-sm">&lt; Back to Admin Home</button>
+        <h2 id="stu-view-name">Student Management</h2>
+        <p id="stu-view-email" class="sub-text"></p>
+      </div>
+
+      <!-- Assign / Drop Class Section -->
+      <section class="section-card assign-card">
+        <h4>Assign Class to Student</h4>
+        <p class="sub-text">Only conflict-free classes with non-overlapping schedules are displayed below.</p>
+        <div class="assign-form-row">
+          <select id="assign-class-select">
+            <option value="">-- Select Available Class --</option>
+          </select>
+          <button onclick="assignClassToStudent()" class="btn btn-primary">Assign Class</button>
+        </div>
+      </section>
+
+      <!-- Enrolled Classes List with Drop Control -->
+      <section class="section-card">
+        <h4>Enrolled Classes</h4>
+        <div id="stu-enrolled-list" class="card-list"></div>
+      </section>
+
+      <!-- Student Schedule Grid -->
+      <section class="section-card">
+        <h4>Student Class Timetable</h4>
+        <div id="stu-weekly-schedule" class="days-container"></div>
+      </section>
+
+      <!-- Read-Only Student Tasks (No Mark as Done) -->
+      <section class="section-card">
+        <h4>Student Assigned Tasks (Read-Only)</h4>
+        <div id="stu-tasks-list" class="card-list"></div>
+      </section>
     </div>
 
   </main>
 
-  <!-- Inspection View Modal (For clicking Teacher/Student search results) -->
-  <div id="modal-inspect" class="modal hidden">
-    <div class="modal-content large-modal">
-      <span class="close-btn" onclick="closeModal('modal-inspect')">&times;</span>
-      <h4 id="modal-inspect-title">Entity Details</h4>
-      <div id="modal-inspect-body" class="modal-body"></div>
+  <!-- CLASS DETAIL MODAL WITH STUDENT GRID ROSTER -->
+  <div id="modal-class-detail" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="cd-title">Class Details</h3>
+        <button class="modal-close-btn" onclick="closeModal('modal-class-detail')">X</button>
+      </div>
+      <div class="modal-body">
+        <!-- Class Info -->
+        <div id="cd-info-top" class="class-info-header"></div>
+        <hr class="divider">
+        <!-- Student Roster Grid -->
+        <h4>Enrolled Student Roster</h4>
+        <p class="sub-text">Click any student card to open their Admin Student View.</p>
+        <div id="cd-student-grid" class="student-grid"></div>
+      </div>
     </div>
   </div>
 
+  <script src="js/auth.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>
