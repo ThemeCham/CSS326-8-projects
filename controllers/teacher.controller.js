@@ -1,4 +1,3 @@
-// controllers/teacher.controller.js
 const pool = require('../db');
 
 // 1. GET /teachers/:id/dashboard?month=2026-10&section=1,2
@@ -11,7 +10,6 @@ exports.getTeacherDashboard = async (req, res) => {
   }
 
   try {
-    // Fetch classes assigned to this teacher
     let classQuery = 'SELECT * FROM vw_teacher_classes WHERE teacher_id = ?';
     const classParams = [teacherId];
 
@@ -23,7 +21,16 @@ exports.getTeacherDashboard = async (req, res) => {
 
     const [classes] = await pool.execute(classQuery, classParams);
 
-    // Fetch tasks created for these classes
+    const [schedules] = await pool.execute(
+      `SELECT sc.schedule_id, sc.class_id, sc.day_of_week, sc.start_time, sc.end_time, sc.room,
+              cl.course_code, co.course_name, cl.section
+       FROM Schedule sc
+       JOIN Class cl ON sc.class_id = cl.class_id
+       JOIN Course co ON cl.course_code = co.course_code
+       WHERE cl.teacher_id = ?`,
+      [teacherId]
+    );
+
     let taskQuery = 'SELECT * FROM vw_teacher_tasks WHERE teacher_id = ?';
     const taskParams = [teacherId];
 
@@ -37,6 +44,7 @@ exports.getTeacherDashboard = async (req, res) => {
     res.json({
       success: true,
       classes,
+      schedules,
       tasks
     });
   } catch (err) {
@@ -62,8 +70,7 @@ exports.getClassRoster = async (req, res) => {
   }
 };
 
-// 3. POST /teachers/:id/tasks (Calls sp_create_task)
-// POST /teachers/:id/tasks (In controllers/teacher.controller.js)
+// 3. POST /teachers/:id/tasks (Executes sp_create_task with all 8 parameters)
 exports.createTask = async (req, res) => {
   const teacherId = req.params.id;
   const { class_id, title, description, task_type, start_date, due_date } = req.body;
@@ -72,18 +79,25 @@ exports.createTask = async (req, res) => {
     return res.status(400).json({ error: 'Class ID, title, and due date are required.' });
   }
 
+  // Format dates for MySQL DATETIME and default start_date to NOW if empty
+  const startDateToUse = start_date 
+    ? new Date(start_date).toISOString().slice(0, 19).replace('T', ' ')
+    : new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+  const dueDateFormatted = new Date(due_date).toISOString().slice(0, 19).replace('T', ' ');
+
   try {
-    // Passes teacherId (p_user_id) first to satisfy sp_create_task role and ownership checks
+    // Calls sp_create_task(p_user_id, p_class_id, p_title, p_description, p_task_type, p_start_date, p_due_date, OUT p_task_id)
     await pool.execute(
-      'CALL sp_create_task(?, ?, ?, ?, ?, ?, ?, @out_task_id)',
+      'CALL sp_create_task(?, ?, ?, ?, ?, ?, ?, @new_task_id)',
       [
         teacherId,
         class_id,
         title,
         description || '',
         task_type || 'assignment',
-        start_date || null,
-        due_date
+        startDateToUse,
+        dueDateFormatted
       ]
     );
 
@@ -97,17 +111,25 @@ exports.createTask = async (req, res) => {
   }
 };
 
-// 4. PUT /teachers/:id/tasks/:task_id (Fires trg_task_after_update -> Task_Audit)
+// 4. PUT /teachers/:id/tasks/:task_id
 exports.updateTask = async (req, res) => {
   const taskId = req.params.task_id;
   const { title, description, task_type, start_date, due_date } = req.body;
+
+  const startDateToUse = start_date 
+    ? new Date(start_date).toISOString().slice(0, 19).replace('T', ' ')
+    : new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+  const dueDateFormatted = due_date 
+    ? new Date(due_date).toISOString().slice(0, 19).replace('T', ' ')
+    : null;
 
   try {
     const [result] = await pool.execute(
       `UPDATE Task 
        SET title = ?, description = ?, task_type = ?, start_date = ?, due_date = ? 
        WHERE task_id = ?`,
-      [title, description, task_type, start_date, due_date, taskId]
+      [title, description, task_type, startDateToUse, dueDateFormatted, taskId]
     );
 
     if (result.affectedRows === 0) {
@@ -139,5 +161,32 @@ exports.deleteTask = async (req, res) => {
   } catch (err) {
     console.error('Delete Task Error:', err);
     res.status(500).json({ error: 'Failed to delete task.' });
+  }
+};
+
+// 6. PUT /teachers/:id/schedules/:class_id
+exports.updateSchedule = async (req, res) => {
+  const classId = req.params.class_id;
+  const { day_of_week, start_time, end_time, room } = req.body;
+
+  try {
+    const [result] = await pool.execute(
+      `UPDATE Schedule 
+       SET day_of_week = ?, start_time = ?, end_time = ?, room = ? 
+       WHERE class_id = ?`,
+      [day_of_week, start_time, end_time, room, classId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ error: 'Schedule record not found for this class.' });
+    }
+
+    res.json({ message: 'Schedule updated successfully.' });
+  } catch (err) {
+    if (err.sqlState === '45000' || err.code === 'ER_SIGNAL_EXCEPTION') {
+      return res.status(409).json({ error: err.sqlMessage });
+    }
+    console.error('Update Schedule Error:', err);
+    res.status(500).json({ error: 'Failed to update schedule.' });
   }
 };
