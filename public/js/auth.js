@@ -44,6 +44,7 @@ function fillTestCredentials(role) {
     passwordInput.value = 'admin1234';
   }
 }
+
 function logout() {
   localStorage.removeItem('currentUser');
   window.location.href = '/index.html';

@@ -35,7 +35,6 @@ async function loadTeacherDashboard() {
       cachedSchedules = data.schedules || [];
       cachedTasks = data.tasks || [];
 
-      // Map 10-color palette
       courseColorMap = {};
       cachedClasses.forEach((c, idx) => {
         courseColorMap[c.course_code] = (idx % 10) + 1;
@@ -95,7 +94,6 @@ function applyFiltersAndRender() {
   const tasksOnly = document.getElementById('filter-tasks-only').checked;
   const typeFilter = document.getElementById('task-type-filter').value;
 
-  // Filter Schedules
   let filteredSchedules = cachedSchedules.filter(s => {
     if (selectedCourseFilter && s.course_code !== selectedCourseFilter) return false;
     if (tasksOnly) return false;
@@ -107,7 +105,6 @@ function applyFiltersAndRender() {
     return true;
   });
 
-  // Filter Tasks
   let filteredTasks = cachedTasks.filter(t => {
     if (selectedCourseFilter && t.course_code !== selectedCourseFilter) return false;
     if (typeFilter && t.task_type !== typeFilter) return false;
@@ -128,26 +125,22 @@ function renderCalendarGrid(schedules, tasks) {
   grid.innerHTML = '';
 
   const [year, month] = currentMonth.split('-').map(Number);
-  const totalDays = new Date(year, month - 1, 0).getDate();
+  const totalDays = new Date(year, month, 0).getDate();
   const firstDayIndex = new Date(year, month - 1, 1).getDay();
 
-  // Get current system date string (YYYY-MM-DD)
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-  // Empty leading days
   for (let i = 0; i < firstDayIndex; i++) {
     const empty = document.createElement('div');
     empty.className = 'calendar-day empty-day';
     grid.appendChild(empty);
   }
 
-  // Active days in month
   for (let day = 1; day <= totalDays; day++) {
     const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const cell = document.createElement('div');
     
-    // Highlight current date cell matching student portal styling
     cell.className = `calendar-day ${dateStr === todayStr ? 'today-cell' : ''}`;
 
     const dayNum = document.createElement('span');
@@ -159,23 +152,24 @@ function renderCalendarGrid(schedules, tasks) {
     const dayLong = dateObj.toLocaleDateString('en-US', { weekday: 'long' });
     const dayShort = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
 
-    // Match class schedule by short ('Mon') or long ('Monday') day name
     schedules.filter(s => {
       if (!s.day_of_week) return false;
       const dbDay = s.day_of_week.trim();
       return dbDay === dayShort || dbDay === dayLong || dayLong.startsWith(dbDay);
     }).forEach(s => {
       const colorNum = courseColorMap[s.course_code] || 1;
+      const startTime = s.start_time ? s.start_time.substring(0, 5) : '09:00';
+      const endTime = s.end_time ? s.end_time.substring(0, 5) : '12:00';
+
       const badge = document.createElement('div');
       badge.className = `event-badge course-color-${colorNum}`;
-      badge.innerHTML = `<strong>${s.course_code}</strong> ${s.start_time?.substring(0,5)} (${s.room || 'N/A'})`;
+      badge.innerHTML = `<strong>${s.course_code}</strong><br><small>${startTime} - ${endTime} (${s.room || 'N/A'})</small>`;
       
       const parentClass = cachedClasses.find(c => c.class_id === s.class_id) || s;
       badge.onclick = (e) => { e.stopPropagation(); openClassDetailModal(parentClass, s); };
       cell.appendChild(badge);
     });
 
-    // Render assignments matching due date
     tasks.filter(t => t.due_date && t.due_date.startsWith(dateStr)).forEach(t => {
       const colorNum = courseColorMap[t.course_code] || 3;
       const taskTitle = t.task_title || t.title || 'Task';
@@ -224,7 +218,6 @@ function renderTaskList(tasks) {
       <button class="btn btn-outline-sm">Details</button>
     `;
 
-    // Attach click handler to the Details button specifically
     const detailsBtn = row.querySelector('button');
     detailsBtn.onclick = (e) => {
       e.stopPropagation();
@@ -283,15 +276,10 @@ async function handleCreateTask(e) {
   }
 }
 
-/* ==========================================================================
-   TASK DETAIL & EDITING (Step 1: Read-Only View, Step 2: Edit Mode)
-   ========================================================================== */
-
 function openTaskDetailModal(task) {
   activeTaskForModal = task;
   const taskTitle = task.task_title || task.title || 'Task';
 
-  // Populate Step 1: Read-Only Fields
   document.getElementById('task-view-course-code').textContent = task.course_code || 'COURSE';
   document.getElementById('task-view-title').textContent = taskTitle;
   document.getElementById('task-view-type-badge').textContent = task.task_type || 'assignment';
@@ -300,7 +288,6 @@ function openTaskDetailModal(task) {
   document.getElementById('task-view-due-date').textContent = task.due_date ? task.due_date.replace('T', ' ').substring(0, 16) : 'N/A';
   document.getElementById('task-view-instructions').textContent = task.description || 'No detailed instructions provided.';
 
-  // Reset to View Mode
   document.getElementById('task-view-container').classList.remove('hidden');
   document.getElementById('task-edit-container').classList.add('hidden');
 
@@ -312,7 +299,6 @@ function enableTaskEditMode() {
   const task = activeTaskForModal;
   const taskTitle = task.task_title || task.title || '';
 
-  // Populate Step 2: Editable Form Fields
   document.getElementById('edit-task-id').value = task.task_id;
   document.getElementById('edit-task-course-code').textContent = task.course_code || 'COURSE';
   document.getElementById('edit-task-title').value = taskTitle;
@@ -321,7 +307,6 @@ function enableTaskEditMode() {
   document.getElementById('edit-task-start-date').value = task.assigned_at ? task.assigned_at.substring(0, 16) : '';
   document.getElementById('edit-task-due-date').value = task.due_date ? task.due_date.substring(0, 16) : '';
 
-  // Switch view containers
   document.getElementById('task-view-container').classList.add('hidden');
   document.getElementById('task-edit-container').classList.remove('hidden');
 }
@@ -384,10 +369,6 @@ async function deleteCurrentTask() {
   }
 }
 
-/* ==========================================================================
-   CLASS DETAIL & ROSTER INSPECTION (Two-Step Inspection)
-   ========================================================================== */
-
 function openClassDetailModal(cls, scheduleObj = null) {
   activeClassForModal = cls;
   const courseTitle = cls.course_name || cls.course_title || 'Course';
@@ -403,7 +384,6 @@ function openClassDetailModal(cls, scheduleObj = null) {
   document.getElementById('class-info-schedule').textContent = dayTime;
   document.getElementById('class-info-room').textContent = (scheduleObj?.room || cls.room) || 'N/A';
 
-  // Hide Roster Section initially
   document.getElementById('class-roster-section').classList.add('hidden');
   document.getElementById('btn-toggle-roster').textContent = 'View Enrolled Students';
 
@@ -438,7 +418,6 @@ async function toggleStudentRoster() {
       rosterBox.innerHTML = data.roster.map(s => `
         <div class="modal-task-item">
           <span><strong>${s.student_name}</strong> (${s.student_email || 'Student'})</span>
-          <span class="badge">Enrolled</span>
         </div>
       `).join('');
     } else {
@@ -448,10 +427,6 @@ async function toggleStudentRoster() {
     rosterBox.innerHTML = '<p class="sub-text">Failed to retrieve roster.</p>';
   }
 }
-
-/* ==========================================================================
-   UTILITY NAVIGATION FUNCTIONS
-   ========================================================================== */
 
 function switchView(viewName) {
   document.getElementById('tab-btn-calendar').classList.toggle('active', viewName === 'calendar');

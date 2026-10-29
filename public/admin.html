@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>I don't know honestly — Admin Console</title>
+  <title>TaskHub - Admin Console</title>
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/student.css">
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
 
-  <!-- Top Navigation Header -->
+  <!-- Header Navbar -->
   <header id="navbar" class="navbar-compact">
     <div class="nav-brand">
       <h1 class="brand-title">
-        <span class="brand-main">I don't know honestly</span>
+        <span class="brand-main">TaskHub</span>
         <span class="brand-sub">Admin Console</span>
       </h1>
     </div>
@@ -23,18 +24,17 @@
     </div>
   </header>
 
-  <main class="container">
-
-    <!-- VIEW 1: MAIN ADMIN DASHBOARD -->
-    <div id="admin-main-view">
-      <!-- Search Bar -->
+  <!-- VIEW 1: MAIN ADMIN DASHBOARD -->
+  <div id="admin-main-view">
+    <main class="container">
+      <!-- Search Card -->
       <section class="section-card search-card">
         <h3>System Search</h3>
         <div class="search-bar">
           <select id="admin-search-type">
             <option value="all">All Entities</option>
             <option value="student">Student</option>
-            <option value="instructor">Instructor</option>
+            <option value="teacher">Teacher / Instructor</option>
             <option value="class">Class</option>
           </select>
           <input type="text" id="admin-search-query" placeholder="Search by name, email, or course code...">
@@ -48,89 +48,257 @@
         <h3>Weekly Ongoing Classes</h3>
         <div id="admin-weekly-schedule" class="days-container"></div>
       </section>
-    </div>
+    </main>
+  </div>
 
-    <!-- VIEW 2: READ-ONLY INSTRUCTOR VIEW -->
-    <div id="admin-instructor-view" class="hidden">
-      <div class="view-header">
+  <!-- VIEW 2: READ-ONLY INSTRUCTOR DASHBOARD VIEW -->
+  <div id="admin-instructor-view" class="hidden">
+    <div class="view-sub-header admin-container">
+      <div class="view-sub-header-left">
         <button onclick="showMainDashboard()" class="btn btn-outline-sm">&lt; Back to Admin Home</button>
-        <h2 id="inst-view-name">Instructor View (Read-Only)</h2>
-        <p id="inst-view-email" class="sub-text"></p>
-      </div>
-
-      <div class="section-card">
-        <h3>Weekly Teaching Schedule</h3>
-        <div id="inst-weekly-schedule" class="days-container"></div>
-      </div>
-
-      <div class="admin-grid-two">
-        <div class="section-card">
-          <h4>Assigned Classes</h4>
-          <div id="inst-classes-list" class="card-list"></div>
-        </div>
-        <div class="section-card">
-          <h4>Created Tasks</h4>
-          <div id="inst-tasks-list" class="card-list"></div>
-        </div>
+        <h2 id="inst-view-name">Instructor Dashboard</h2>
+        <span id="inst-view-email" class="sub-text"></span>
       </div>
     </div>
 
-    <!-- VIEW 3: ADMIN STUDENT VIEW -->
-    <div id="admin-student-view" class="hidden">
-      <div class="view-header">
+    <div class="app-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-header">
+            <span>ASSIGNED COURSES</span>
+            <button class="btn-text-sm" onclick="filterTeacherCourse('')">All</button>
+          </div>
+          <div id="inst-sidebar-courses" class="courses-list"></div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="sidebar-header">
+            <span>FILTERS</span>
+          </div>
+          <div class="filter-checkbox-group">
+            <label class="filter-checkbox">
+              <input type="checkbox" id="inst-filter-morning" checked onchange="renderTeacherDashboardView()">
+              <span>Morning Classes (&lt; 12:00)</span>
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" id="inst-filter-afternoon" checked onchange="renderTeacherDashboardView()">
+              <span>Afternoon Classes (&ge; 12:00)</span>
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" id="inst-filter-tasks-only" onchange="renderTeacherDashboardView()">
+              <span>Due Tasks Only (Hide Lectures)</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Workspace -->
+      <main class="main-content">
+        <div class="dashboard-controls-card">
+          <div class="view-toggle-group">
+            <button id="inst-tab-cal" class="tab-btn active" onclick="switchTeacherTab('calendar')">Calendar View</button>
+            <button id="inst-tab-tasks" class="tab-btn" onclick="switchTeacherTab('tasks')">Task List View</button>
+          </div>
+
+          <div class="month-nav-group">
+            <button onclick="changeTeacherMonth(-1)" class="btn btn-secondary btn-sm">&lt; Prev</button>
+            <span id="inst-month-display" class="month-display-title">October 2026</span>
+            <button onclick="changeTeacherMonth(1)" class="btn btn-secondary btn-sm">Next &gt;</button>
+          </div>
+        </div>
+
+        <!-- Instructor Calendar Grid -->
+        <div id="inst-sec-calendar" class="view-section">
+          <div class="calendar-wrapper">
+            <div class="calendar-header-days">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="inst-calendar-grid" class="calendar-grid"></div>
+          </div>
+        </div>
+
+        <!-- Instructor Task List -->
+        <div id="inst-sec-tasks" class="view-section hidden">
+          <div class="section-card">
+            <div class="section-title-bar">
+              <h4>Assigned Deliverables & Exams</h4>
+              <div class="type-filter-wrap">
+                <label for="inst-task-type-filter">Type:</label>
+                <select id="inst-task-type-filter" onchange="renderTeacherDashboardView()">
+                  <option value="">All types</option>
+                  <option value="assignment">Assignment</option>
+                  <option value="quiz">Quiz</option>
+                  <option value="exam">Exam</option>
+                  <option value="project">Project</option>
+                </select>
+              </div>
+            </div>
+            <div id="inst-task-list" class="task-list-container"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- VIEW 3: ADMIN STUDENT MANAGEMENT VIEW -->
+  <div id="admin-student-view" class="hidden">
+    <div class="view-sub-header admin-container">
+      <div class="view-sub-header-left">
         <button onclick="showMainDashboard()" class="btn btn-outline-sm">&lt; Back to Admin Home</button>
-        <h2 id="stu-view-name">Student Management</h2>
-        <p id="stu-view-email" class="sub-text"></p>
+        <h2 id="stu-view-name">Student Dashboard</h2>
+        <span id="stu-view-email" class="sub-text"></span>
       </div>
-
-      <!-- Assign / Drop Class Section -->
-      <section class="section-card assign-card">
-        <h4>Assign Class to Student</h4>
-        <p class="sub-text">Only conflict-free classes with non-overlapping schedules are displayed below.</p>
-        <div class="assign-form-row">
-          <select id="assign-class-select">
-            <option value="">-- Select Available Class --</option>
-          </select>
-          <button onclick="assignClassToStudent()" class="btn btn-primary">Assign Class</button>
-        </div>
-      </section>
-
-      <!-- Enrolled Classes List with Drop Control -->
-      <section class="section-card">
-        <h4>Enrolled Classes</h4>
-        <div id="stu-enrolled-list" class="card-list"></div>
-      </section>
-
-      <!-- Student Schedule Grid -->
-      <section class="section-card">
-        <h4>Student Class Timetable</h4>
-        <div id="stu-weekly-schedule" class="days-container"></div>
-      </section>
-
-      <!-- Read-Only Student Tasks (No Mark as Done) -->
-      <section class="section-card">
-        <h4>Student Assigned Tasks (Read-Only)</h4>
-        <div id="stu-tasks-list" class="card-list"></div>
-      </section>
     </div>
 
-  </main>
+    <div class="app-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-header">
+            <span>ENROLLED COURSES</span>
+            <button class="btn-text-sm" onclick="filterStudentCourse('')">All</button>
+          </div>
+          <div id="stu-sidebar-courses" class="courses-list"></div>
+        </div>
 
-  <!-- CLASS DETAIL MODAL WITH STUDENT GRID ROSTER -->
+        <div class="sidebar-section">
+          <div class="sidebar-header">
+            <span>FILTERS</span>
+          </div>
+          <div class="filter-checkbox-group">
+            <label class="filter-checkbox">
+              <input type="checkbox" id="stu-filter-morning" checked onchange="renderStudentDashboardView()">
+              <span>Morning Classes (&lt; 12:00)</span>
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" id="stu-filter-afternoon" checked onchange="renderStudentDashboardView()">
+              <span>Afternoon Classes (&ge; 12:00)</span>
+            </label>
+            <label class="filter-checkbox">
+              <input type="checkbox" id="stu-filter-tasks-only" onchange="renderStudentDashboardView()">
+              <span>Due Tasks Only (Hide Lectures)</span>
+            </label>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Workspace -->
+      <main class="main-content">
+        <div class="dashboard-controls-card">
+          <div class="view-toggle-group">
+            <button id="stu-tab-cal" class="tab-btn active" onclick="switchStudentTab('calendar')">Calendar View</button>
+            <button id="stu-tab-tasks" class="tab-btn" onclick="switchStudentTab('tasks')">Task List View</button>
+          </div>
+
+          <div class="month-nav-group">
+            <button onclick="changeStudentMonth(-1)" class="btn btn-secondary btn-sm">&lt; Prev</button>
+            <span id="stu-month-display" class="month-display-title">October 2026</span>
+            <button onclick="changeStudentMonth(1)" class="btn btn-secondary btn-sm">Next &gt;</button>
+          </div>
+        </div>
+
+        <!-- Student Calendar Grid -->
+        <div id="stu-sec-calendar" class="view-section">
+          <div class="calendar-wrapper">
+            <div class="calendar-header-days">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="stu-calendar-grid" class="calendar-grid"></div>
+          </div>
+        </div>
+
+        <!-- Student Task List (Read-Only) -->
+        <div id="stu-sec-tasks" class="view-section hidden">
+          <div class="section-card">
+            <div class="section-title-bar">
+              <h4>Student Deliverables & Exams (Read-Only)</h4>
+              <div class="type-filter-wrap">
+                <label for="stu-task-type-filter">Type:</label>
+                <select id="stu-task-type-filter" onchange="renderStudentDashboardView()">
+                  <option value="">All types</option>
+                  <option value="assignment">Assignment</option>
+                  <option value="quiz">Quiz</option>
+                  <option value="exam">Exam</option>
+                  <option value="presentation">Presentation</option>
+                </select>
+              </div>
+            </div>
+            <div id="stu-task-list" class="task-list-container"></div>
+          </div>
+        </div>
+
+        <!-- Admin Assign / Drop Class Panel (Positioned Under Calendar within main content boundaries) -->
+        <section class="section-card assign-card">
+          <h4>Assign Class to Student</h4>
+          <p class="sub-text">Only conflict-free classes with non-overlapping weekly schedules are listed in the selector.</p>
+          <div class="assign-form-row">
+            <select id="assign-class-select">
+              <option value="">-- Select Available Conflict-Free Class --</option>
+            </select>
+            <button onclick="assignClassToStudent()" class="btn btn-primary">Assign Class</button>
+          </div>
+
+          <h4 style="margin-top: 1.25rem;">Enrolled Classes & Drop Action</h4>
+          <div id="stu-enrolled-list" class="card-list" style="margin-top:0.5rem;"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: CLASS DETAILS WITH STUDENT GRID ROSTER -->
   <div id="modal-class-detail" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="cd-title">Class Details</h3>
+        <div>
+          <span id="cd-subtitle" class="modal-sub-label">CLASS DETAILS</span>
+          <h3 id="cd-title">Class Roster</h3>
+        </div>
         <button class="modal-close-btn" onclick="closeModal('modal-class-detail')">X</button>
       </div>
       <div class="modal-body">
-        <!-- Class Info -->
-        <div id="cd-info-top" class="class-info-header"></div>
+        <div id="cd-info-top" class="dates-summary-box" style="flex-direction: column; gap:0.4rem;"></div>
         <hr class="divider">
-        <!-- Student Roster Grid -->
-        <h4>Enrolled Student Roster</h4>
-        <p class="sub-text">Click any student card to open their Admin Student View.</p>
+        <h5 class="modal-section-title">ENROLLED STUDENT ROSTER</h5>
+        <p class="sub-text">Click any student card to switch to that student's Admin Dashboard.</p>
         <div id="cd-student-grid" class="student-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: READ-ONLY TASK DETAIL -->
+  <div id="admin-task-detail-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="atd-course-code" class="modal-sub-label">COURSE</span>
+          <h3 id="atd-title">Task Title</h3>
+        </div>
+        <button class="modal-close-btn" onclick="closeModal('admin-task-detail-modal')">X</button>
+      </div>
+      <div class="modal-body">
+        <div style="margin-bottom: 0.75rem;">
+          <span id="atd-type-badge" class="badge-pill type-assignment">Assignment</span>
+        </div>
+
+        <div class="dates-summary-box">
+          <div>
+            <span class="box-label">ASSIGNED / START DATE</span>
+            <strong id="atd-start-date">N/A</strong>
+          </div>
+          <div>
+            <span class="box-label">DUE DATE & DEADLINE</span>
+            <strong id="atd-due-date" style="color:#dc2626;">N/A</strong>
+          </div>
+        </div>
+
+        <h5 class="modal-section-title">DETAILED INSTRUCTIONS</h5>
+        <div id="atd-instructions" class="instructions-box">No details provided.</div>
+
+        <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+          <button type="button" onclick="closeModal('admin-task-detail-modal')" class="btn btn-secondary">Close</button>
+        </div>
       </div>
     </div>
   </div>

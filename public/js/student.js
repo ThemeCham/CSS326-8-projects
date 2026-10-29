@@ -1,5 +1,3 @@
-// public/js/student.js
-
 function logout() {
   localStorage.removeItem('currentUser');
   window.location.href = '/index.html';
@@ -69,7 +67,6 @@ function changeMonth(delta) {
 }
 window.changeMonth = changeMonth;
 
-// Index-based Modulo Color Allocation (1 to 10 Palette Slots)
 function getCourseColorClass(courseCode) {
   if (!courseCode) return 'course-color-1';
   const index = masterCoursesList.findIndex(c => c.code === courseCode);
@@ -280,7 +277,6 @@ function renderCalendarGrid(yearMonthStr, items) {
   const totalDaysInMonth = new Date(year, month, 0).getDate();
   const dayNameArray = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  // Current System Date Check
   const today = new Date();
   const todayYear = today.getFullYear();
   const todayMonth = today.getMonth() + 1;
@@ -295,7 +291,6 @@ function renderCalendarGrid(yearMonthStr, items) {
   for (let day = 1; day <= totalDaysInMonth; day++) {
     const dayCell = document.createElement('div');
 
-    // Check if rendering the current real-world day
     const isToday = (year === todayYear && month === todayMonth && day === todayDate);
     dayCell.className = `calendar-day ${isToday ? 'today-cell' : ''}`;
 
@@ -327,9 +322,12 @@ function renderCalendarGrid(yearMonthStr, items) {
 
       uniqueClassesForDay.forEach(classItem => {
         const colorClass = getCourseColorClass(classItem.course_code);
+        const startTime = classItem.start_time ? classItem.start_time.substring(0, 5) : '09:00';
+        const endTime = classItem.end_time ? classItem.end_time.substring(0, 5) : '12:00';
+
         const classBadge = document.createElement('div');
         classBadge.className = `event-badge class-event ${colorClass}`;
-        classBadge.innerHTML = `<strong>${classItem.course_code}</strong><br><small>${classItem.start_time ? classItem.start_time.substring(0,5) : '09:00'}</small>`;
+        classBadge.innerHTML = `<strong>${classItem.course_code}</strong><br><small>${startTime} - ${endTime}</small>`;
         dayCell.appendChild(classBadge);
       });
     }
