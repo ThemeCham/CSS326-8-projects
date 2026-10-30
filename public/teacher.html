@@ -8,7 +8,8 @@
   <link rel="stylesheet" href="css/student.css">
 </head>
 <body>
-<!-- Top Navbar Header -->
+
+  <!-- Top Navbar Header -->
   <header id="navbar" class="navbar-compact">
     <div class="nav-brand">
       <h1 class="brand-title">
@@ -97,7 +98,9 @@
                 <option value="assignment">Assignment</option>
                 <option value="quiz">Quiz</option>
                 <option value="exam">Exam</option>
+                <option value="presentation">Presentation</option>
                 <option value="project">Project</option>
+                <option value="other">Other</option>
               </select>
             </div>
           </div>
@@ -134,7 +137,9 @@
             <option value="assignment">Assignment</option>
             <option value="quiz">Quiz</option>
             <option value="exam">Exam</option>
+            <option value="presentation">Presentation</option>
             <option value="project">Project</option>
+            <option value="other">Other</option>
           </select>
         </div>
         <div class="form-group">
@@ -189,7 +194,7 @@
         </div>
       </div>
 
-      <!-- STEP 2: EDITABLE FORM (Hidden by default) -->
+      <!-- STEP 2: EDITABLE FORM -->
       <div id="task-edit-container" class="hidden">
         <div class="modal-header">
           <div>
@@ -214,7 +219,9 @@
               <option value="assignment">Assignment</option>
               <option value="quiz">Quiz</option>
               <option value="exam">Exam</option>
+              <option value="presentation">Presentation</option>
               <option value="project">Project</option>
+              <option value="other">Other</option>
             </select>
           </div>
           <div class="dates-summary-box">
@@ -240,7 +247,7 @@
     </div>
   </div>
 
-  <!-- Modal: Class Detail (Read-Only Info + Two-Step Roster Inspection) -->
+  <!-- Modal: Class Detail -->
   <div id="class-detail-modal" class="modal-overlay hidden">
     <div class="modal-card">
       <div class="modal-header">
@@ -274,8 +281,7 @@
           <button id="btn-toggle-roster" onclick="toggleStudentRoster()" class="btn btn-outline-sm" style="width: 100%;">View Enrolled Students</button>
         </div>
 
-        <!-- Roster Section (Hidden until button is clicked) -->
-        <!-- Roster Section (Expanded Height) -->
+        <!-- Roster Section -->
         <div id="class-roster-section" class="hidden" style="margin-top: 1rem;">
           <h5 class="modal-section-title">ENROLLED STUDENT ROSTER</h5>
           <div id="class-roster-list" class="modal-schedule-container" style="max-height: 400px; overflow-y: auto;"></div>
