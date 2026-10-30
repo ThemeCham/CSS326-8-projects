@@ -56,7 +56,7 @@ CREATE TABLE Task (
     created_by   INT UNSIGNED NULL,
     title        VARCHAR(200) NOT NULL,
     description  TEXT NULL,
-    task_type    ENUM('assignment','exam','quiz','presentation','other') NOT NULL DEFAULT 'assignment',
+    task_type    ENUM('assignment','exam','quiz','presentation','project','other') NOT NULL DEFAULT 'assignment',
     start_date   DATETIME NULL,
     due_date     DATETIME NULL,
     created_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
