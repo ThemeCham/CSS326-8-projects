@@ -325,7 +325,10 @@ function renderTeacherTaskList(tasks) {
     return;
   }
 
-  tasks.forEach(t => {
+  // SORT BY DUE DATE CHRONOLOGICALLY (Earliest first)
+  const sortedTasks = [...tasks].sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+
+  sortedTasks.forEach(t => {
     const dueObj = new Date(t.due_date);
     const mName = dueObj.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
     const dNum = dueObj.getDate();
@@ -557,7 +560,10 @@ function renderStudentTaskList(tasks) {
     return;
   }
 
-  tasks.forEach(t => {
+  // SORT BY DUE DATE CHRONOLOGICALLY (Earliest first)
+  const sortedTasks = [...tasks].sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
+
+  sortedTasks.forEach(t => {
     const dueObj = new Date(t.due_date);
     const mName = dueObj.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
     const dNum = dueObj.getDate();

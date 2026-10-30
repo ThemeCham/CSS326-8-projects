@@ -499,6 +499,9 @@ function renderTaskList(items) {
 
   const uniqueTasks = Array.from(taskMap.values());
 
+  // SORT BY DUE DATE CHRONOLOGICALLY (Earliest first)
+  uniqueTasks.sort((a, b) => new Date(a.due_date || a.date) - new Date(b.due_date || b.date));
+
   if (uniqueTasks.length === 0) {
     listContainer.innerHTML = '<p class="empty-msg">No assignments found for the selected month.</p>';
     return;
