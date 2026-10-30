@@ -216,7 +216,7 @@ function renderTaskList(tasks) {
           <strong>${t.course_code || ''}</strong>
         </div>
         <div class="task-row-title">${taskTitle}</div>
-        <div class="task-row-meta">Due: ${t.due_date ? t.due_date.replace('T', ' ').substring(0, 16) : 'N/A'}</div>
+        <div class="task-row-meta">Due: ${formatDateTimeDisplay(t.due_date)}</div>
       </div>
       <button class="btn btn-outline-sm">Details</button>
     `;
@@ -287,8 +287,8 @@ function openTaskDetailModal(task) {
   document.getElementById('task-view-title').textContent = taskTitle;
   document.getElementById('task-view-type-badge').textContent = task.task_type || 'assignment';
   document.getElementById('task-view-type-badge').className = `badge-pill type-${task.task_type || 'assignment'}`;
-  document.getElementById('task-view-start-date').textContent = task.assigned_at ? task.assigned_at.replace('T', ' ').substring(0, 16) : 'NOW';
-  document.getElementById('task-view-due-date').textContent = task.due_date ? task.due_date.replace('T', ' ').substring(0, 16) : 'N/A';
+  document.getElementById('task-view-start-date').textContent = formatDateTimeDisplay(task.start_date || task.assigned_at) || 'NOW';
+  document.getElementById('task-view-due-date').textContent = formatDateTimeDisplay(task.due_date) || 'N/A';
   document.getElementById('task-view-instructions').textContent = task.description || 'No detailed instructions provided.';
 
   document.getElementById('task-view-container').classList.remove('hidden');
@@ -307,8 +307,10 @@ function enableTaskEditMode() {
   document.getElementById('edit-task-title').value = taskTitle;
   document.getElementById('edit-task-desc').value = task.description || '';
   document.getElementById('edit-task-type').value = task.task_type || 'assignment';
-  document.getElementById('edit-task-start-date').value = task.assigned_at ? task.assigned_at.substring(0, 16) : '';
-  document.getElementById('edit-task-due-date').value = task.due_date ? task.due_date.substring(0, 16) : '';
+  
+  // Safely format for <input type="datetime-local"> without UTC 7-hour timezone shifts
+  document.getElementById('edit-task-start-date').value = formatDateTimeLocal(task.start_date || task.assigned_at);
+  document.getElementById('edit-task-due-date').value = formatDateTimeLocal(task.due_date);
 
   document.getElementById('task-view-container').classList.add('hidden');
   document.getElementById('task-edit-container').classList.remove('hidden');
@@ -462,4 +464,18 @@ function closeModal(modalId) {
 function logout() {
   localStorage.removeItem('currentUser');
   window.location.href = '/index.html';
+}
+
+// Helpers to safely format dates for inputs and displays without timezone offset shifts
+function formatDateTimeLocal(dateInput) {
+  if (!dateInput) return '';
+  const d = new Date(dateInput);
+  if (isNaN(d.getTime())) return '';
+  const localDate = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
+  return localDate.toISOString().slice(0, 16);
+}
+
+function formatDateTimeDisplay(dateInput) {
+  const val = formatDateTimeLocal(dateInput);
+  return val ? val.replace('T', ' ') : 'N/A';
 }
