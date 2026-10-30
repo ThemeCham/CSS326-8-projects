@@ -1,3 +1,6 @@
+// CONFIGURABLE HOUR DELAY OFFSET (Adjust this value to test different timezone shifts)
+const HOUR_DELAY = 14;
+
 let currentMonth = '2026-10';
 let selectedCourseFilter = '';
 let cachedClasses = [];
@@ -6,6 +9,19 @@ let cachedTasks = [];
 let courseColorMap = {};
 let activeTaskForModal = null;
 let activeClassForModal = null;
+
+// Helper function applying the HOUR_DELAY offset
+function addHourDelay(dateInput) {
+  if (!dateInput) return '';
+  const d = new Date(new Date(dateInput).getTime() + (HOUR_DELAY * 60 * 60 * 1000));
+  if (isNaN(d.getTime())) return '';
+  return d.toISOString().slice(0, 16);
+}
+
+function formatDateTimeDisplay(dateInput) {
+  const val = addHourDelay(dateInput);
+  return val ? val.replace('T', ' ') : 'N/A';
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   const user = JSON.parse(localStorage.getItem('currentUser'));
@@ -98,7 +114,7 @@ function applyFiltersAndRender() {
     if (selectedCourseFilter && s.course_code !== selectedCourseFilter) return false;
     if (tasksOnly) return false;
 
-    const startHour = parseInt(s.start_time ? s.start_time.split(':')[0] : '0');
+    const startHour = parseInt(s.start_time ? s.start_time.split(':')[0] : '0', 10);
     if (!showMorning && startHour < 12) return false;
     if (!showAfternoon && startHour >= 12) return false;
 
@@ -109,7 +125,7 @@ function applyFiltersAndRender() {
     if (selectedCourseFilter && t.course_code !== selectedCourseFilter) return false;
     if (typeFilter && t.task_type !== typeFilter) return false;
 
-    const dueHour = parseInt(t.due_date ? t.due_date.split('T')[1]?.split(':')[0] || '12' : '12');
+    const dueHour = t.due_date ? new Date(new Date(t.due_date).getTime() + (HOUR_DELAY * 3600 * 1000)).getUTCHours() : 12;
     if (!showMorning && dueHour < 12) return false;
     if (!showAfternoon && dueHour >= 12) return false;
 
@@ -170,7 +186,7 @@ function renderCalendarGrid(schedules, tasks) {
       cell.appendChild(badge);
     });
 
-    tasks.filter(t => t.due_date && t.due_date.startsWith(dateStr)).forEach(t => {
+    tasks.filter(t => t.due_date && addHourDelay(t.due_date).startsWith(dateStr)).forEach(t => {
       const colorNum = courseColorMap[t.course_code] || 3;
       const taskTitle = t.task_title || t.title || 'Task';
       const badge = document.createElement('div');
@@ -193,13 +209,12 @@ function renderTaskList(tasks) {
     return;
   }
 
-  // SORT BY DUE DATE CHRONOLOGICALLY (Earliest first)
   const sortedTasks = [...tasks].sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
 
   sortedTasks.forEach(t => {
-    const dueObj = new Date(t.due_date);
-    const mName = dueObj.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-    const dNum = dueObj.getDate();
+    const dueObj = new Date(new Date(t.due_date).getTime() + (HOUR_DELAY * 3600 * 1000));
+    const mName = dueObj.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+    const dNum = dueObj.getUTCDate();
     const taskTitle = t.task_title || t.title || 'Task';
 
     const row = document.createElement('div');
@@ -288,7 +303,7 @@ function openTaskDetailModal(task) {
   document.getElementById('task-view-type-badge').textContent = task.task_type || 'assignment';
   document.getElementById('task-view-type-badge').className = `badge-pill type-${task.task_type || 'assignment'}`;
   document.getElementById('task-view-start-date').textContent = formatDateTimeDisplay(task.start_date || task.assigned_at) || 'NOW';
-  document.getElementById('task-view-due-date').textContent = formatDateTimeDisplay(task.due_date) || 'N/A';
+  document.getElementById('task-view-due-date').textContent = formatDateTimeDisplay(task.due_date);
   document.getElementById('task-view-instructions').textContent = task.description || 'No detailed instructions provided.';
 
   document.getElementById('task-view-container').classList.remove('hidden');
@@ -308,9 +323,8 @@ function enableTaskEditMode() {
   document.getElementById('edit-task-desc').value = task.description || '';
   document.getElementById('edit-task-type').value = task.task_type || 'assignment';
   
-  // Safely format for <input type="datetime-local"> without UTC 7-hour timezone shifts
-  document.getElementById('edit-task-start-date').value = formatDateTimeLocal(task.start_date || task.assigned_at);
-  document.getElementById('edit-task-due-date').value = formatDateTimeLocal(task.due_date);
+  document.getElementById('edit-task-start-date').value = addHourDelay(task.start_date || task.assigned_at);
+  document.getElementById('edit-task-due-date').value = addHourDelay(task.due_date);
 
   document.getElementById('task-view-container').classList.add('hidden');
   document.getElementById('task-edit-container').classList.remove('hidden');
@@ -464,18 +478,4 @@ function closeModal(modalId) {
 function logout() {
   localStorage.removeItem('currentUser');
   window.location.href = '/index.html';
-}
-
-// Helpers to safely format dates for inputs and displays without timezone offset shifts
-function formatDateTimeLocal(dateInput) {
-  if (!dateInput) return '';
-  const d = new Date(dateInput);
-  if (isNaN(d.getTime())) return '';
-  const localDate = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
-  return localDate.toISOString().slice(0, 16);
-}
-
-function formatDateTimeDisplay(dateInput) {
-  const val = formatDateTimeLocal(dateInput);
-  return val ? val.replace('T', ' ') : 'N/A';
 }
