@@ -1,3 +1,6 @@
+// CONFIGURABLE HOUR DELAY OFFSET (Matches teacher.js & student.js workaround)
+const HOUR_DELAY = 14;
+
 let currentTeacherId = null;
 let currentTeacherMonth = '2026-10';
 let teacherSelectedCourse = '';
@@ -11,6 +14,19 @@ let studentSelectedCourse = '';
 let studentEnrolled = [];
 let studentTimetable = [];
 let studentTasks = [];
+
+// Helper functions applying the HOUR_DELAY offset
+function addHourDelay(dateInput) {
+  if (!dateInput) return '';
+  const d = new Date(new Date(dateInput).getTime() + (HOUR_DELAY * 60 * 60 * 1000));
+  if (isNaN(d.getTime())) return '';
+  return d.toISOString().slice(0, 16);
+}
+
+function formatDateTimeDisplay(dateInput) {
+  const val = addHourDelay(dateInput);
+  return val ? val.replace('T', ' ') : 'N/A';
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   const user = JSON.parse(localStorage.getItem('currentUser'));
@@ -137,7 +153,7 @@ async function openClassDetailModal(classId) {
     const data = await res.json();
     const { details, roster } = data;
 
-    document.getElementById('cd-title').textContent = `${details.course_code} - Section ${details.section}`;
+    document.getElementById('cd-title').textContent = `${details.course_code} Section ${details.section}`;
     
     const instructorHTML = details.teacher_id 
       ? `<strong class="instructor-link" style="cursor:pointer;" onclick="openInstructorView(${details.teacher_id})">${details.teacher_name}</strong>`
@@ -160,8 +176,8 @@ async function openClassDetailModal(classId) {
         card.className = 'student-card';
         card.onclick = () => openAdminStudentView(stu.user_id);
         card.innerHTML = `
-          <div class="student-card-name">${stu.student_name}</div>
-          <div class="student-card-email">${stu.student_email}</div>
+          <div class="student-card-name">${stu.student_name || stu.name}</div>
+          <div class="student-card-email">${stu.student_email || stu.email}</div>
         `;
         rosterGrid.appendChild(card);
       });
@@ -250,9 +266,9 @@ function renderTeacherDashboardView() {
   const filteredTasks = teacherTasks.filter(t => {
     if (teacherSelectedCourse && t.course_code !== teacherSelectedCourse) return false;
     if (typeFilter && t.task_type !== typeFilter) return false;
-    const hour = parseInt(t.due_date ? t.due_date.split(' ')[1]?.split(':')[0] || '12' : '12', 10);
-    if (!showMorning && hour < 12) return false;
-    if (!showAfternoon && hour >= 12) return false;
+    const dueHour = t.due_date ? new Date(new Date(t.due_date).getTime() + (HOUR_DELAY * 3600 * 1000)).getUTCHours() : 12;
+    if (!showMorning && dueHour < 12) return false;
+    if (!showAfternoon && dueHour >= 12) return false;
     return true;
   });
 
@@ -303,11 +319,11 @@ function renderTeacherCalendarGrid(schedules, tasks) {
       cell.appendChild(badge);
     });
 
-    tasks.filter(t => t.due_date && t.due_date.startsWith(dateStr)).forEach(t => {
+    tasks.filter(t => t.due_date && addHourDelay(t.due_date).startsWith(dateStr)).forEach(t => {
       const colorNum = getCourseColorNum(t.course_code, teacherClasses);
       const badge = document.createElement('div');
       badge.className = `event-badge task-badge course-color-${colorNum}`;
-      badge.innerHTML = `<strong>[Task] ${t.course_code}</strong>: ${t.title}`;
+      badge.innerHTML = `<strong>[Task] ${t.course_code}</strong>: ${t.title || t.task_title}`;
       badge.onclick = (e) => { e.stopPropagation(); openAdminTaskDetailModal(t); };
       cell.appendChild(badge);
     });
@@ -325,13 +341,12 @@ function renderTeacherTaskList(tasks) {
     return;
   }
 
-  // SORT BY DUE DATE CHRONOLOGICALLY (Earliest first)
   const sortedTasks = [...tasks].sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
 
   sortedTasks.forEach(t => {
-    const dueObj = new Date(t.due_date);
-    const mName = dueObj.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-    const dNum = dueObj.getDate();
+    const dueObj = new Date(new Date(t.due_date).getTime() + (HOUR_DELAY * 3600 * 1000));
+    const mName = dueObj.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+    const dNum = dueObj.getUTCDate();
     const typeClass = getTaskTypeColorClass(t.task_type);
 
     const row = document.createElement('div');
@@ -346,8 +361,8 @@ function renderTeacherTaskList(tasks) {
           <span class="badge-pill ${typeClass}">${t.task_type || 'assignment'}</span>
           <strong>${t.course_code}</strong>
         </div>
-        <div class="task-row-title">${t.title}</div>
-        <div class="task-row-meta">Due: ${t.due_date}</div>
+        <div class="task-row-title">${t.title || t.task_title}</div>
+        <div class="task-row-meta">Due: ${formatDateTimeDisplay(t.due_date)}</div>
       </div>
       <button class="btn btn-outline-sm" onclick="openAdminTaskDetailModalDirect(${t.task_id}, 'teacher')">View Details</button>
     `;
@@ -485,9 +500,9 @@ function renderStudentDashboardView() {
   const filteredTasks = studentTasks.filter(t => {
     if (studentSelectedCourse && t.course_code !== studentSelectedCourse) return false;
     if (typeFilter && t.task_type !== typeFilter) return false;
-    const hour = parseInt(t.due_date ? t.due_date.split(' ')[1]?.split(':')[0] || '12' : '12', 10);
-    if (!showMorning && hour < 12) return false;
-    if (!showAfternoon && hour >= 12) return false;
+    const dueHour = t.due_date ? new Date(new Date(t.due_date).getTime() + (HOUR_DELAY * 3600 * 1000)).getUTCHours() : 12;
+    if (!showMorning && dueHour < 12) return false;
+    if (!showAfternoon && dueHour >= 12) return false;
     return true;
   });
 
@@ -538,11 +553,11 @@ function renderStudentCalendarGrid(timetable, tasks) {
       cell.appendChild(badge);
     });
 
-    tasks.filter(t => t.due_date && t.due_date.startsWith(dateStr)).forEach(t => {
+    tasks.filter(t => t.due_date && addHourDelay(t.due_date).startsWith(dateStr)).forEach(t => {
       const colorNum = getCourseColorNum(t.course_code, studentEnrolled);
       const badge = document.createElement('div');
       badge.className = `event-badge task-badge course-color-${colorNum}`;
-      badge.innerHTML = `<strong>${t.course_code}</strong>: ${t.task_title}`;
+      badge.innerHTML = `<strong>${t.course_code}</strong>: ${t.task_title || t.title}`;
       badge.onclick = (e) => { e.stopPropagation(); openAdminTaskDetailModal(t); };
       cell.appendChild(badge);
     });
@@ -560,13 +575,12 @@ function renderStudentTaskList(tasks) {
     return;
   }
 
-  // SORT BY DUE DATE CHRONOLOGICALLY (Earliest first)
   const sortedTasks = [...tasks].sort((a, b) => new Date(a.due_date) - new Date(b.due_date));
 
   sortedTasks.forEach(t => {
-    const dueObj = new Date(t.due_date);
-    const mName = dueObj.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
-    const dNum = dueObj.getDate();
+    const dueObj = new Date(new Date(t.due_date).getTime() + (HOUR_DELAY * 3600 * 1000));
+    const mName = dueObj.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+    const dNum = dueObj.getUTCDate();
     const typeClass = getTaskTypeColorClass(t.task_type);
 
     const row = document.createElement('div');
@@ -581,8 +595,8 @@ function renderStudentTaskList(tasks) {
           <span class="badge-pill ${typeClass}">${t.task_type || 'assignment'}</span>
           <strong>${t.course_code}</strong>
         </div>
-        <div class="task-row-title">${t.task_title}</div>
-        <div class="task-row-meta">Due: ${t.due_date} · Instructor: ${t.teacher_name || 'N/A'}</div>
+        <div class="task-row-title">${t.task_title || t.title}</div>
+        <div class="task-row-meta">Due: ${formatDateTimeDisplay(t.due_date)} · Instructor: ${t.teacher_name || 'N/A'}</div>
       </div>
       <button class="btn btn-outline-sm" onclick="openAdminTaskDetailModalDirect(${t.task_id}, 'student')">View Details</button>
     `;
@@ -657,8 +671,8 @@ function openAdminTaskDetailModal(task) {
   document.getElementById('atd-title').textContent = task.title || task.task_title || 'Task Detail';
   document.getElementById('atd-type-badge').textContent = task.task_type || 'assignment';
   document.getElementById('atd-type-badge').className = `badge-pill ${getTaskTypeColorClass(task.task_type)}`;
-  document.getElementById('atd-start-date').textContent = task.start_date || 'N/A';
-  document.getElementById('atd-due-date').textContent = task.due_date || 'N/A';
+  document.getElementById('atd-start-date').textContent = formatDateTimeDisplay(task.start_date || task.assigned_at) || 'N/A';
+  document.getElementById('atd-due-date').textContent = formatDateTimeDisplay(task.due_date) || 'N/A';
   document.getElementById('atd-instructions').textContent = task.description || 'No detailed instructions provided.';
 
   document.getElementById('admin-task-detail-modal').classList.remove('hidden');
@@ -687,7 +701,7 @@ async function executeAdminSearch() {
   try {
     const res = await fetch(`/admin/search?type=${type}&q=${encodeURIComponent(query)}`);
     const data = await res.json();
-    const results = data.results;
+    const results = data.results || data;
 
     container.innerHTML = '<h4>Search Results</h4>';
     container.classList.remove('hidden');
@@ -724,7 +738,7 @@ async function executeAdminSearch() {
       results.classes.forEach(c => {
         const div = document.createElement('div');
         div.className = 'search-result-item';
-        div.innerHTML = `Class: <strong>${c.course_code} (Sec ${c.section})</strong> - ${c.course_title}`;
+        div.innerHTML = `Class: <strong>${c.course_code} (Sec ${c.section})</strong> - ${c.course_name || c.course_title}`;
         div.onclick = () => openClassDetailModal(c.class_id);
         container.appendChild(div);
       });

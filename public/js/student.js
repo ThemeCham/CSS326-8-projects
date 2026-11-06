@@ -1,3 +1,6 @@
+// CONFIGURABLE HOUR DELAY OFFSET (Matches teacher.js workaround)
+const HOUR_DELAY = 14;
+
 function logout() {
   localStorage.removeItem('currentUser');
   window.location.href = '/index.html';
@@ -8,6 +11,19 @@ let currentView = 'calendar';
 let rawMonthData = [];          // Complete dataset fetched from server
 let masterCoursesList = [];     // Retains all enrolled courses for sidebar
 let selectedCourseFilter = '';  // Active course filter
+
+// Helper functions applying the HOUR_DELAY offset
+function addHourDelay(dateInput) {
+  if (!dateInput) return '';
+  const d = new Date(new Date(dateInput).getTime() + (HOUR_DELAY * 60 * 60 * 1000));
+  if (isNaN(d.getTime())) return '';
+  return d.toISOString().slice(0, 16);
+}
+
+function formatDateTimeDisplay(dateInput) {
+  const val = addHourDelay(dateInput);
+  return val ? val.replace('T', ' ') : 'N/A';
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   const user = JSON.parse(localStorage.getItem('currentUser'));
@@ -173,6 +189,7 @@ function updateMasterCoursesList(items) {
 
 function renderSidebarCourses() {
   const listContainer = document.getElementById('enrolled-courses-list');
+  if (!listContainer) return;
   listContainer.innerHTML = '';
 
   masterCoursesList.forEach((course) => {
@@ -342,7 +359,8 @@ function renderCalendarGrid(yearMonthStr, items) {
         if (period === 'afternoon' && !afternoonChecked) return;
 
         const itemDate = item.due_date || item.date || '';
-        if (itemDate.startsWith(fullDateStr)) {
+        const adjustedDateStr = addHourDelay(itemDate);
+        if (adjustedDateStr.startsWith(fullDateStr)) {
           tasksForDay.set(item.task_id, item);
         }
       }
@@ -431,7 +449,8 @@ function openDayDetailModal(dateStr, dayOfWeek, y, m, d, items) {
       if (period === 'afternoon' && !afternoonChecked) return;
 
       const itemDate = item.due_date || item.date || '';
-      if (itemDate.startsWith(dateStr)) {
+      const adjustedDateStr = addHourDelay(itemDate);
+      if (adjustedDateStr.startsWith(dateStr)) {
         tasksForDay.set(item.task_id, item);
       }
     }
@@ -450,7 +469,7 @@ function openDayDetailModal(dateStr, dayOfWeek, y, m, d, items) {
           <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleCheckmarkModal(${t.task_id}, this)">
           <div>
             <strong class="modal-task-title ${isDone ? 'completed-text' : ''}">${t.task_title} (${t.course_code})</strong>
-            <div class="sub-text">Type: ${t.task_type || 'Assignment'}</div>
+            <div class="sub-text">Type: ${t.task_type || 'Assignment'} · Due: ${formatDateTimeDisplay(t.due_date || t.date)}</div>
           </div>
         </div>
         <button class="btn btn-secondary btn-sm" onclick="openTaskDetailModalDirect(${t.task_id})">View Details</button>
@@ -489,7 +508,8 @@ function renderTaskList(items) {
       if (period === 'afternoon' && !afternoonChecked) return;
 
       const taskDateStr = item.due_date || item.date || '';
-      if (taskDateStr.startsWith(monthVal)) {
+      const adjustedDateStr = addHourDelay(taskDateStr);
+      if (adjustedDateStr.startsWith(monthVal)) {
         if (!typeFilter || item.task_type === typeFilter) {
           taskMap.set(item.task_id, item);
         }
@@ -511,9 +531,10 @@ function renderTaskList(items) {
     const card = document.createElement('div');
     card.className = 'task-row-card';
 
-    const dueDateObj = new Date(task.due_date || task.date || Date.now());
-    const monthStr = dueDateObj.toLocaleString('en-US', { month: 'short' }).toUpperCase();
-    const dayNum = dueDateObj.getDate();
+    const rawDate = task.due_date || task.date;
+    const dueObj = new Date(new Date(rawDate).getTime() + (HOUR_DELAY * 3600 * 1000));
+    const monthStr = dueObj.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+    const dayNum = dueObj.getUTCDate();
     const isDone = Number(task.is_completed) === 1;
     const teacherName = extractTeacherName(task) || 'Asst. Prof. Dr. Ekkachai Preecha';
 
@@ -538,7 +559,7 @@ function renderTaskList(items) {
         </div>
         <h5 class="task-row-title ${isDone ? 'completed-text' : ''}">${task.task_title}</h5>
         <div class="task-row-meta">
-          Due: <strong>${task.due_date || task.date}</strong> · Assigned: ${task.start_date || '2026-09-03 09:00'}
+          Due: <strong>${formatDateTimeDisplay(task.due_date || task.date)}</strong> · Assigned: ${formatDateTimeDisplay(task.start_date) || '2026-09-03 09:00'}
         </div>
       </div>
 
@@ -609,8 +630,8 @@ function openTaskDetailModalDirect(taskId) {
 
   document.getElementById('task-detail-instructor').textContent = teacherName;
   document.getElementById('task-detail-email').textContent = `(${task.teacher_email || 'instructor@uni-demo.edu'})`;
-  document.getElementById('task-detail-start-date').textContent = task.start_date || '2026-09-03 09:00:00';
-  document.getElementById('task-detail-due-date').textContent = task.due_date || '2026-09-14 23:59:00';
+  document.getElementById('task-detail-start-date').textContent = formatDateTimeDisplay(task.start_date) || '2026-09-03 09:00:00';
+  document.getElementById('task-detail-due-date').textContent = formatDateTimeDisplay(task.due_date || task.date) || '2026-09-14 23:59:00';
   document.getElementById('task-detail-instructions').textContent = task.description || 'Write-up of the lab work done in class.';
 
   document.getElementById('task-detail-modal').classList.remove('hidden');
