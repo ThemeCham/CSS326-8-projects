@@ -3,6 +3,7 @@ const HOUR_DELAY = 14;
 
 function logout() {
   localStorage.removeItem('currentUser');
+  localStorage.removeItem('authToken');
   window.location.href = '/index.html';
 }
 window.logout = logout;

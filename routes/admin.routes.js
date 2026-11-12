@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
+const { authenticate, authorizeRole } = require('../middleware/role-auth');
+
+router.use(authenticate, authorizeRole('admin'));
 
 // GET /admin/weekly-schedule — Get all weekly classes chronologically grouped by day
 router.get('/weekly-schedule', async (req, res) => {

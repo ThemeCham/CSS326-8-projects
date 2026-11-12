@@ -477,5 +477,6 @@ function closeModal(modalId) {
 
 function logout() {
   localStorage.removeItem('currentUser');
+  localStorage.removeItem('authToken');
   window.location.href = '/index.html';
 }
