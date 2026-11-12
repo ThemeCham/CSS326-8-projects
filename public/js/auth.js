@@ -15,6 +15,7 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 
     if (res.ok) {
       localStorage.setItem('currentUser', JSON.stringify(data.user));
+      localStorage.setItem('authToken', data.token);
 
       if (data.user.role === 'student') window.location.href = '/student.html';
       else if (data.user.role === 'teacher' || data.user.role === 'instructor') window.location.href = '/teacher.html';
@@ -47,5 +48,6 @@ function fillTestCredentials(role) {
 
 function logout() {
   localStorage.removeItem('currentUser');
+  localStorage.removeItem('authToken');
   window.location.href = '/index.html';
 }

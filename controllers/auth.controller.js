@@ -1,6 +1,7 @@
 // controllers/auth.controller.js
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
+const { signToken } = require('../middleware/token');
 
 exports.loginUser = async (req, res) => {
   const { email, password } = req.body;
@@ -35,8 +36,11 @@ exports.loginUser = async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
+    const token = signToken(user);
+
     res.json({
       message: 'Login successful',
+      token,
       user: {
         id: user.user_id,
         name: user.name,
@@ -58,17 +62,22 @@ exports.registerUser = async (req, res) => {
     return res.status(400).json({ error: 'All fields are required.' });
   }
 
+  if (role !== 'student') {
+    return res.status(403).json({ error: 'Public registration is available for student accounts only.' });
+  }
+
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    const [result] = await pool.execute(
-      'INSERT INTO User (name, email, password_hash, role) VALUES (?, ?, ?, ?)',
-      [name, email, hashedPassword, role]
+    const [procedureResults] = await pool.execute(
+      'CALL sp_register_student(?, ?, ?)',
+      [name, email, hashedPassword]
     );
+    const userId = procedureResults[0][0].userId;
 
     res.status(201).json({
       message: 'Account created successfully.',
-      userId: result.insertId
+      userId
     });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {

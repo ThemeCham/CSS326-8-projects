@@ -29,6 +29,15 @@ exports.toggleTaskCompletion = async (req, res) => {
   }
 
   try {
+    const [allowedTasks] = await pool.execute(
+      'SELECT 1 FROM vw_student_timetable WHERE student_id = ? AND task_id = ? LIMIT 1',
+      [studentId, taskId]
+    );
+
+    if (allowedTasks.length === 0) {
+      return res.status(404).json({ error: 'Task not found for this student.' });
+    }
+
     const [existing] = await pool.execute(
       'SELECT is_completed FROM Student_Task_Completion WHERE student_id = ? AND task_id = ?',
       [studentId, taskId]

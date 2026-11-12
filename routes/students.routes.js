@@ -1,6 +1,10 @@
 // routes/students.routes.js
 const express = require('express');
 const router = express.Router();
+const { authenticate, authorizeRole, requireOwnUser } = require('../middleware/role-auth');
+
+router.use(authenticate, authorizeRole('student'));
+router.use('/:id', requireOwnUser);
 const studentController = require('../controllers/student.controller');
 
 // GET /students/:id/dashboard

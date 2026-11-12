@@ -59,8 +59,8 @@ exports.getClassRoster = async (req, res) => {
 
   try {
     const [roster] = await pool.execute(
-      'SELECT * FROM vw_class_roster WHERE class_id = ? ORDER BY student_name ASC',
-      [class_id]
+      'SELECT * FROM vw_class_roster WHERE class_id = ? AND teacher_id = ? ORDER BY student_name ASC',
+      [class_id, req.user.id]
     );
 
     res.json({ success: true, count: roster.length, roster });
@@ -128,8 +128,8 @@ exports.updateTask = async (req, res) => {
     const [result] = await pool.execute(
       `UPDATE Task 
        SET title = ?, description = ?, task_type = ?, start_date = ?, due_date = ? 
-       WHERE task_id = ?`,
-      [title, description, task_type, startDateToUse, dueDateFormatted, taskId]
+       WHERE task_id = ? AND created_by = ?`,
+      [title, description, task_type, startDateToUse, dueDateFormatted, taskId, req.user.id]
     );
 
     if (result.affectedRows === 0) {
@@ -151,7 +151,7 @@ exports.deleteTask = async (req, res) => {
   const taskId = req.params.task_id;
 
   try {
-    const [result] = await pool.execute('DELETE FROM Task WHERE task_id = ?', [taskId]);
+    const [result] = await pool.execute('DELETE FROM Task WHERE task_id = ? AND created_by = ?', [taskId, req.user.id]);
 
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'Task not found.' });
@@ -171,10 +171,11 @@ exports.updateSchedule = async (req, res) => {
 
   try {
     const [result] = await pool.execute(
-      `UPDATE Schedule 
-       SET day_of_week = ?, start_time = ?, end_time = ?, room = ? 
-       WHERE class_id = ?`,
-      [day_of_week, start_time, end_time, room, classId]
+      `UPDATE Schedule sc
+       JOIN Class cl ON cl.class_id = sc.class_id
+       SET sc.day_of_week = ?, sc.start_time = ?, sc.end_time = ?, sc.room = ?
+       WHERE sc.class_id = ? AND cl.teacher_id = ?`,
+      [day_of_week, start_time, end_time, room, classId, req.user.id]
     );
 
     if (result.affectedRows === 0) {
