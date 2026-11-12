@@ -5,7 +5,7 @@ const { AsyncLocalStorage } = require('async_hooks');
 const roleContext = new AsyncLocalStorage();
 const commonConfig = {
   host: process.env.DB_HOST || 'localhost',
-  database: process.env.DB_NAME || 'class_task_manager_test',
+  database: process.env.DB_NAME || 'class_task_manager',
   connectionLimit: 10,
   dateStrings: true
 };

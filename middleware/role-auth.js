@@ -1,10 +1,7 @@
-const { verifyToken } = require('./token');
 const db = require('../db');
 
 function authenticate(req, res, next) {
-  const authorization = req.headers.authorization || '';
-  const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : null;
-  const user = verifyToken(token);
+  const user = req.session && req.session.user;
 
   if (!user) {
     return res.status(401).json({ error: 'Authentication required.' });

@@ -1,7 +1,6 @@
 // controllers/auth.controller.js
 const bcrypt = require('bcryptjs');
 const pool = require('../db');
-const { signToken } = require('../middleware/token');
 
 exports.loginUser = async (req, res) => {
   const { email, password } = req.body;
@@ -36,17 +35,28 @@ exports.loginUser = async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
-    const token = signToken(user);
+    const sessionUser = {
+      id: user.user_id,
+      name: user.name,
+      email: user.email,
+      role: user.role
+    };
 
-    res.json({
-      message: 'Login successful',
-      token,
-      user: {
-        id: user.user_id,
-        name: user.name,
-        email: user.email,
-        role: user.role
+    req.session.regenerate((sessionError) => {
+      if (sessionError) {
+        console.error('Session Error:', sessionError);
+        return res.status(500).json({ error: 'Could not create login session.' });
       }
+
+      req.session.user = sessionUser;
+      req.session.save((saveError) => {
+        if (saveError) {
+          console.error('Session Save Error:', saveError);
+          return res.status(500).json({ error: 'Could not save login session.' });
+        }
+
+        res.json({ message: 'Login successful', user: sessionUser });
+      });
     });
 
   } catch (err) {

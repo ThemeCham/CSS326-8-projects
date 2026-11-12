@@ -1,10 +1,9 @@
 // CONFIGURABLE HOUR DELAY OFFSET (Matches teacher.js workaround)
 const HOUR_DELAY = 14;
 
-function logout() {
-  localStorage.removeItem('currentUser');
-  localStorage.removeItem('authToken');
-  window.location.href = '/index.html';
+async function logout() {
+  try { await fetch('/auth/logout', { method: 'POST' }); }
+  finally { localStorage.removeItem('currentUser'); window.location.href = '/index.html'; }
 }
 window.logout = logout;
 
@@ -26,12 +25,22 @@ function formatDateTimeDisplay(dateInput) {
   return val ? val.replace('T', ' ') : 'N/A';
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const user = JSON.parse(localStorage.getItem('currentUser'));
-  if (!user || user.role !== 'student') {
+document.addEventListener('DOMContentLoaded', async () => {
+  let user;
+  try {
+    const sessionResponse = await fetch('/auth/me');
+    if (!sessionResponse.ok) throw new Error('Not authenticated');
+    user = (await sessionResponse.json()).user;
+  } catch (_err) {
+    localStorage.removeItem('currentUser');
     window.location.href = '/index.html';
     return;
   }
+  if (user.role !== 'student') {
+    window.location.href = '/index.html';
+    return;
+  }
+  localStorage.setItem('currentUser', JSON.stringify(user));
   document.getElementById('user-display-name').textContent = `Student: ${user.name}`;
   loadStudentDashboard();
 });
